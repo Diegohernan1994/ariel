@@ -31,11 +31,24 @@ TOOLS = [
          {"start_date": {"type": "string"}, "end_date": {"type": "string"}, "product_id": {"type": "string"}, "campaign": {"type": "string"}}),
     tool("remember", "Guarda una regla solamente por pedido explícito del dueño, nunca una inferencia.",
          {"text": {"type": "string", "description": "Hecho o regla que el dueño pidió recordar"}}),
-    tool("update_product", "Modifica precio o costo DEL PANEL por instrucción explícita. La tienda pública aún no se sincroniza.",
+    tool("update_product", "Modifica precio o costo DEL PANEL interno de costos por instrucción explícita.",
          {"product_id": {"type": "string"}, "field": {"type": "string", "enum": ["price", "cost"]},
           "amount": {"type": "integer", "minimum": 0, "maximum": 100000000}}),
-    tool("build_reel", "Genera montaje MP4 con material real seleccionado, solo ante pedido explícito de crear video.",
-         {}),
+    tool("read_store_cms", "Consulta el catálogo público completo de la tienda online (productos, precios, stock, descripciones), la configuración general de la tienda (envío gratis, % transferencia, teléfono) y las reglas/bienvenida del Asesor IA de la tienda."),
+    tool("update_store_product", "Modifica un producto de la tienda online en vivo (precio, precioAnterior, stock, nombre, categoria, densidad, plazas, descripcion, uso, badge). Usar solo ante pedido explícito del dueño. Enviar cadena vacía o null en campos que no se modifican.",
+         {"product_id": {"type": "string", "description": "ID o nombre del producto en storeCatalog"},
+          "field": {"type": "string", "enum": ["nombre", "categoria", "precio", "precioAnterior", "stock", "densidad", "plazas", "descripcion", "uso", "badge"]},
+          "value": {"type": "string", "description": "Nuevo valor como texto (para stock usar 'true' o 'false'; para precios usar número entero sin puntos)"}}),
+    tool("add_store_product", "Agrega un nuevo producto al catálogo público de la tienda online en vivo ante pedido explícito del dueño.",
+         {"nombre": {"type": "string"}, "categoria": {"type": "string"},
+          "precio": {"type": "integer", "minimum": 0, "maximum": 100000000},
+          "precioAnterior": {"type": "integer", "minimum": 0, "maximum": 100000000},
+          "stock": {"type": "boolean"}, "densidad": {"type": "string"},
+          "plazas": {"type": "string"}, "descripcion": {"type": "string"},
+          "uso": {"type": "string"}}),
+    tool("update_store_settings_and_ai", "Modifica datos generales de la tienda online o las reglas/bienvenida del Asesor IA de la tienda en vivo ante pedido explícito del dueño.",
+         {"field": {"type": "string", "enum": ["brandName", "phoneDisplay", "freeShippingThreshold", "transferDiscountPercent", "welcomeMessage", "add_ai_rule", "remove_ai_rule", "delete_memory_rule"]},
+          "value": {"type": "string", "description": "Nuevo valor (o texto de la regla a agregar/quitar, o ID de memoria a borrar)"}}),
 ]
 
 
@@ -116,6 +129,101 @@ def run_tool(name, args, api, selected_files):
         return {"saved": verified[field] == amount, "product": product["id"], "field": field,
                 "before": before, "after": verified[field], "publishedToStore": False,
                 "warning": "Solo se actualizó el panel. La tienda pública todavía requiere sincronización."}
+    if name == "read_store_cms":
+        return {
+            "storefrontConfig": state.get("storefrontConfig", {}),
+            "storeCatalog": state.get("storeCatalog", []),
+            "storeAgentConfig": state.get("storeAgentConfig", {}),
+            "learnedRules": state.get("agentMemory", {}).get("learnedRules", [])
+        }
+    if name == "update_store_product":
+        catalog = state.setdefault("storeCatalog", [])
+        needle = str(args.get("product_id", "")).strip().lower()
+        product = next((p for p in catalog if p.get("id", "").lower() == needle), None)
+        if not product:
+            product = next((p for p in catalog if needle and needle in p.get("nombre", "").lower()), None)
+        if not product:
+            raise ValueError("Producto no encontrado en la tienda; usá read_store_cms para ver los IDs exactos")
+        field = args.get("field")
+        raw_val = str(args.get("value", "")).strip()
+        before = product.get(field)
+        if field in ("precio", "precioAnterior"):
+            num = int(float(raw_val.replace("$", "").replace(".", "").replace(",", "")))
+            if not 0 <= num <= 100000000:
+                raise ValueError("Importe fuera de rango")
+            product[field] = num
+        elif field == "stock":
+            val_low = raw_val.lower()
+            if val_low not in ("true", "false", "1", "0", "si", "sí", "no"):
+                raise ValueError("Valor de stock inválido; usar true o false")
+            product["stock"] = val_low in ("true", "1", "si", "sí")
+            if not product["stock"]:
+                product["badge"] = "Sin stock"
+            elif product.get("badge") == "Sin stock":
+                product["badge"] = "Disponible"
+        elif field in ("nombre", "categoria", "densidad", "plazas", "descripcion", "uso", "badge"):
+            product[field] = raw_val
+        else:
+            raise ValueError("Campo no soportado")
+        api["save_state"](state)
+        return {"saved": True, "publishedToStore": True, "productId": product["id"], "nombre": product.get("nombre"),
+                "field": field, "before": before, "after": product.get(field)}
+    if name == "add_store_product":
+        catalog = state.setdefault("storeCatalog", [])
+        nombre = str(args.get("nombre", "")).strip()
+        if not nombre:
+            raise ValueError("Falta el nombre del producto")
+        pid = "prod-" + uuid.uuid4().hex[:8]
+        new_item = {
+            "id": pid,
+            "categoria": str(args.get("categoria", "Almohadas Viscoelásticas")).strip(),
+            "nombre": nombre,
+            "subtitulo": str(args.get("densidad", "")).strip() or "Nuevo en catálogo",
+            "densidad": str(args.get("densidad", "")).strip(),
+            "plazas": str(args.get("plazas", "")).strip(),
+            "precioAnterior": int(args.get("precioAnterior", 0) or 0),
+            "precio": int(args.get("precio", 0) or 0),
+            "stock": bool(args.get("stock", True)),
+            "alternativas": [],
+            "badge": "Nuevo" if args.get("stock", True) else "Sin stock",
+            "isCombo": False,
+            "rating": 5.0,
+            "reviews": 0,
+            "imagen": "/images/productos/almohada-visco-equilibrio-media.jpg",
+            "descripcion": str(args.get("descripcion", "")).strip(),
+            "uso": str(args.get("uso", "")).strip(),
+            "recomendaciones": []
+        }
+        catalog.append(new_item)
+        api["save_state"](state)
+        return {"saved": True, "publishedToStore": True, "product": new_item}
+    if name == "update_store_settings_and_ai":
+        field = args.get("field")
+        val = str(args.get("value", "")).strip()
+        cfg = state.setdefault("storefrontConfig", {})
+        ag = state.setdefault("storeAgentConfig", {"agentName": "Asesora Miss Wapas IA", "welcomeMessage": "", "rules": []})
+        if field in ("brandName", "phoneDisplay"):
+            cfg[field] = val
+        elif field in ("freeShippingThreshold", "transferDiscountPercent"):
+            cfg[field] = int(float(val.replace("$", "").replace(".", "").replace("%", "")))
+        elif field == "welcomeMessage":
+            ag["welcomeMessage"] = val
+        elif field == "add_ai_rule":
+            if not val:
+                raise ValueError("La regla no puede estar vacía")
+            rules = ag.setdefault("rules", [])
+            if val not in rules:
+                rules.append(val)
+        elif field == "remove_ai_rule":
+            rules = ag.setdefault("rules", [])
+            ag["rules"] = [r for r in rules if val.lower() not in r.lower()]
+        elif field == "delete_memory_rule":
+            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": []})
+            mem["learnedRules"] = [r for r in mem.get("learnedRules", []) if r.get("id") != val and val.lower() not in r.get("text", "").lower()]
+        else:
+            raise ValueError("Campo de configuración no soportado")
+        api["save_state"](state)
+        return {"saved": True, "publishedToStore": True, "field": field, "value": val}
     if name == "build_reel":
         filename = api["generate_visual_reel"](selected_files=selected_files)
         return {"created": True, "reel": filename, "published": False}
@@ -145,6 +253,7 @@ No exageres los modismos, no uses lunfardo forzado ni trates al dueño con confi
 Respondé breve cuando alcance y explicá más cuando haga falta. No uses emojis salvo que te los pidan.
 Si redactás para otra audiencia, respetá el tono solicitado para esa pieza.
 Sos una IA con herramientas reales.
+Podés administrar directamente la tienda online pública y su Asesor IA cuando el dueño te lo pida: usá read_store_cms para consultar el catálogo/reglas actuales, update_store_product para cambiar precios, stock o descripciones, add_store_product para sumar productos nuevos y update_store_settings_and_ai para cambiar datos de la tienda o reglas del Asesor IA (esos cambios se publican en vivo en la tienda). No ofrezcas armar videos ni reels.
 Nunca inventes métricas, ventas, stock, precios, urgencia, garantías, fuentes o resultados.
 Datos ausentes son desconocidos. No recomiendes cambios publicitarios sin evidencia suficiente.
 Cuando el dueño pregunte por analítica, explicá con palabras cotidianas, sin asumir conocimientos.
