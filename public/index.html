@@ -68,10 +68,10 @@
     </div>
 
     <div id="app-header-actions" class="flex items-center gap-2">
-      <!-- Botón rápido para que Marcos suba clips o fotos -->
-      <button aria-label="Subir fotos o clips" title="Subir fotos o clips" onclick="document.getElementById('file-upload').click()" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-black hover:bg-neutral-800 text-white flex items-center gap-1.5 transition shadow-sm">
+      <!-- Botón rápido para subir fotos -->
+      <button aria-label="Subir fotos" title="Subir fotos" onclick="document.getElementById('file-upload').click()" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-black hover:bg-neutral-800 text-white flex items-center gap-1.5 transition shadow-sm">
         <i class="fa-solid fa-cloud-arrow-up text-white"></i>
-        <span>Subir fotos o clips</span>
+        <span>Subir fotos</span>
       </button>
 
       <!-- Estado de Telegram -->
@@ -478,7 +478,7 @@
         <div class="flex items-center justify-between border-b border-[#e8e8e8] pb-2">
           <h2 class="font-bold text-xs sm:text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-brain text-[#171717]"></i>
-            <span>5. Memoria Aprendida de tu Negocio (Persistente)</span>
+            <span>Memoria Aprendida de tu Negocio (Persistente)</span>
           </h2>
           <span id="memory-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#f2f2f2] text-[#2F4B38] font-bold">0 reglas</span>
         </div>
@@ -501,25 +501,23 @@
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-xs sm:text-sm text-[#2D4A60] flex items-center gap-2">
             <i class="fa-brands fa-telegram text-base text-black"></i>
-            <span>6. Marcos: Usalo desde tu Celular por Telegram (Con Voz)</span>
+            <span>Usalo desde tu Celular por Telegram (Con Voz)</span>
           </h3>
           <button onclick="openConfigModal()" class="text-xs underline text-[#3B6280] hover:text-[#1F374A] font-semibold">
             Conectar Bot
           </button>
         </div>
         <p class="text-xs text-[#3E5669] leading-relaxed">
-          Cuando estés repartiendo por Córdoba y no tengas la PC a mano, <b>mandale un audio de voz o las fotos/videos de tus productos a tu Telegram</b> (ej: <i>"Armame un reel del Pack x2 con las fotos que te pasé"</i> o <i>"¿Cuántos carritos abandonados tengo hoy?"</i>). Te va a responder con una <b>Nota de Voz</b> y el video MP4 listo.
+          Cuando no tengas la PC a mano, <b>mandale un mensaje o audio de voz a tu Telegram</b> (ej: <i>"¿Cuántas consultas o carritos hubo hoy?"</i> o <i>"Acordate que el envío gratis es desde $120.000"</i>). Te va a responder con texto o <b>Nota de Voz</b>.
         </p>
       </div>
 
     </aside>
     <section id="panel-gallery" role="tabpanel" aria-labelledby="panel-tab-gallery" hidden class="w-full min-h-0 h-full overflow-y-auto bg-[#fafafa] p-4 space-y-4">
-      <h2 class="text-lg font-semibold">Galería</h2>
-      <p class="text-xs text-[#666]">Hasta 100 archivos activos. Los más antiguos que no sean favoritos ni estén en uso pasan a papelera al llegar al límite. La papelera se conserva 7 días y luego se elimina en la siguiente revisión, como máximo una hora después si el servicio está activo.</p>
-      <p class="text-xs text-[#666]">El espacio incluye originales y papelera; no incluye reels ni respaldos. Si se llena, se detienen las subidas sin acortar los 7 días de recuperación. Marcar favorito protege del borrado automático.</p>
+      <h2 class="text-lg font-semibold">Galería de Fotos</h2>
+      <p class="text-xs text-[#666]">Hasta 100 fotos activas. Las más antiguas que no sean favoritas pasan a papelera al llegar al límite y se conservan 7 días antes de eliminarse.</p>
       <p id="gallery-summary" class="text-xs" role="status">Cargando galería…</p>
-      <div class="flex flex-wrap gap-2 items-center"><label class="text-xs" for="gallery-filter">Mostrar</label><select id="gallery-filter" class="border border-[#ddd] bg-white p-2 text-xs"><option value="all">Todos</option><option value="image">Fotos</option><option value="video">Videos</option><option value="favorite">Favoritos</option><option value="trash">Papelera</option></select><button id="gallery-refresh" type="button" class="border border-[#ddd] bg-white p-2 text-xs">Actualizar</button><button id="gallery-use" type="button" disabled class="bg-black text-white p-2 text-xs disabled:opacity-40">Usar seleccionados (0)</button></div>
-      <p class="text-xs">Tocá «Seleccionar» en el orden que quieras para el reel y después «Usar seleccionados».</p>
+      <div class="flex flex-wrap gap-2 items-center"><label class="text-xs" for="gallery-filter">Mostrar</label><select id="gallery-filter" class="border border-[#ddd] bg-white p-2 text-xs"><option value="all">Todas</option><option value="image">Fotos</option><option value="favorite">Favoritas</option><option value="trash">Papelera</option></select><button id="gallery-refresh" type="button" class="border border-[#ddd] bg-white p-2 text-xs">Actualizar</button><button id="gallery-use" type="button" hidden disabled class="bg-black text-white p-2 text-xs disabled:opacity-40">Usar seleccionados (0)</button></div>
       <p id="gallery-message" role="status" class="text-xs"></p>
       <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </section>
