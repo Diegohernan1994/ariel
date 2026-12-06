@@ -815,7 +815,17 @@
           </label>
           <input id="cfg-tg-token" type="password" placeholder="Ej: 7123456789:AAH..." class="w-full bg-[#fafafa] text-[#2C302E] px-3 py-2 rounded-lg border border-[#CFC8BC] focus:outline-none focus:border-[#171717]" />
           <p class="text-[11px] text-[#6B706C] mt-1">
-            Con esto podés mandarle audios, fotos y videos desde tu celular por Telegram y recibir los Reels y notas de voz.
+            Con esto podés mandarle textos, notas de voz y fotos desde tu celular por Telegram para gestionar tu tienda.
+          </p>
+        </div>
+
+        <div>
+          <label for="cfg-tg-allowed-ids" class="block font-bold text-[#355670] mb-1">
+            2. Chat IDs autorizados de Telegram (seguridad):
+          </label>
+          <input id="cfg-tg-allowed-ids" type="text" placeholder="Ej: 8523533105, 987654321" class="w-full bg-[#fafafa] text-[#2C302E] px-3 py-2 rounded-lg border border-[#CFC8BC] focus:outline-none focus:border-[#171717]" />
+          <p class="text-[11px] text-[#6B706C] mt-1">
+            Solo los usuarios con estos IDs pueden darle órdenes al bot. Podés cargar varios separados por coma.
           </p>
         </div>
 
@@ -1135,6 +1145,7 @@
         }
 
         // Estado de Telegram
+        window.currentTelegramAllowedIds = data.telegramAllowedChatIds ?? '8523533105';
         const tgText = document.getElementById('tg-status-text');
         if (data.telegramStatus?.running) {
           tgText.innerHTML = `<span class="text-[#3B5E46]">●</span> @${data.telegramStatus.botUsername || 'Telegram Activo'}`;
@@ -2335,6 +2346,8 @@
     });
 
     function openConfigModal() {
+      const allowedInput = document.getElementById('cfg-tg-allowed-ids');
+      if (allowedInput) allowedInput.value = window.currentTelegramAllowedIds ?? '8523533105';
       document.getElementById('config-modal').classList.remove('hidden');
     }
     function closeConfigModal() {
@@ -2343,9 +2356,10 @@
 
     async function saveConfig() {
       const botToken = document.getElementById('cfg-tg-token').value.trim();
+      const allowedChatIds = document.getElementById('cfg-tg-allowed-ids')?.value.trim() ?? '';
       const apiKey = document.getElementById('cfg-ai-key').value.trim();
       const apiUrl = document.getElementById('cfg-ai-url').value.trim();
-      const payload = {};
+      const payload = { allowedChatIds };
       if (botToken) payload.botToken = botToken;
       if (apiKey) payload.apiKey = apiKey;
       if (apiUrl) payload.apiUrl = apiUrl;

@@ -472,6 +472,17 @@ def download_telegram_file(token, file_id, ext_hint=".jpg", target_dir=None):
         out_f.write(r.read())
     return fname if target_dir is None else dest
 
+DEFAULT_TELEGRAM_ALLOWED_CHAT_IDS = "8523533105"
+
+
+def parse_allowed_telegram_chat_ids(raw_value):
+    if isinstance(raw_value, list):
+        items = [str(x).strip() for x in raw_value]
+    else:
+        items = re.split(r"[\s,;]+", str(raw_value or "").strip())
+    return {x for x in items if x and re.fullmatch(r"-?\d+", x)}
+
+
 def telegram_polling_loop():
     last_update_id = 0
     while True:
@@ -483,6 +494,10 @@ def telegram_polling_loop():
                 telegram_status["running"] = False
                 time.sleep(3)
                 continue
+
+            env_allowed = os.environ.get("TELEGRAM_ALLOWED_CHAT_IDS", "").strip()
+            cfg_allowed = tg.get("allowedChatIds", DEFAULT_TELEGRAM_ALLOWED_CHAT_IDS)
+            allowed_ids = parse_allowed_telegram_chat_ids(env_allowed) | parse_allowed_telegram_chat_ids(cfg_allowed)
 
             if not telegram_status["running"]:
                 me_url = f"https://api.telegram.org/bot{token}/getMe"
@@ -503,6 +518,14 @@ def telegram_polling_loop():
                         if not msg:
                             continue
                         chat_id = str(msg["chat"]["id"])
+
+                        if allowed_ids and chat_id not in allowed_ids:
+                            send_telegram_message(
+                                token,
+                                chat_id,
+                                "Acceso restringido. Este bot es privado del panel Ariel."
+                            )
+                            continue
 
                         # 1. Si manda una NOTA DE VOZ o AUDIO por Telegram
                         voice_obj = msg.get("voice") or msg.get("audio")
@@ -736,7 +759,8 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 "reels": reels,
                 "uploads": list_uploaded_media(),
                 "telegramStatus": telegram_status,
-                "telegramConfigured": bool(state.get("telegramConfig", {}).get("botToken")),
+                "telegramConfigured": bool(os.environ.get("TELEGRAM_BOT_TOKEN") or state.get("telegramConfig", {}).get("botToken")),
+                "telegramAllowedChatIds": state.get("telegramConfig", {}).get("allowedChatIds", DEFAULT_TELEGRAM_ALLOWED_CHAT_IDS),
                 "aiConfigured": bool(state.get("aiConfig", {}).get("apiKey")),
                 "storefrontConfig": state.get("storefrontConfig", {}),
                 "storeCatalog": state.get("storeCatalog", []),
@@ -1241,6 +1265,9 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
             if "botToken" in payload:
                 state.setdefault("telegramConfig", {})["botToken"] = payload["botToken"].strip()
                 telegram_status["running"] = False
+            if "allowedChatIds" in payload:
+                cleaned_ids = sorted(parse_allowed_telegram_chat_ids(payload.get("allowedChatIds", "")))
+                state.setdefault("telegramConfig", {})["allowedChatIds"] = ", ".join(cleaned_ids)
             if "apiKey" in payload:
                 api_key = payload["apiKey"].strip()
                 if api_key:
