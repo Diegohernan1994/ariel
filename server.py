@@ -575,13 +575,22 @@ def telegram_polling_loop():
                             send_telegram_message(
                                 token,
                                 chat_id,
-                                f"Foto real de tu celular recibida ({saved_name}) y guardada intacta.\nMandame más fotos/clips o mandame un audio diciendo 'Armame el reel' para generar el video."
+                                f"Foto recibida ({saved_name}) y guardada en tu galería de Ariel."
                             )
                             continue
 
                         # 4. Si manda TEXTO por Telegram (también responde con texto + Nota de Voz)
                         user_text = msg.get("text", "").strip()
                         if not user_text:
+                            continue
+
+                        if user_text.lower() in ("/start", "/help"):
+                            send_telegram_message(
+                                token,
+                                chat_id,
+                                "Hola, soy Ariel (Miss Wapas). Ya estoy conectado.\n"
+                                "Podés escribirme o mandarme una nota de voz para consultar o modificar productos, precios, stock, datos de la tienda o reglas del agente IA."
+                            )
                             continue
 
                         res = execute_agent_instruction(user_text, source="telegram", generate_voice=True)
@@ -1291,7 +1300,7 @@ store_monitor = StoreMonitor(os.path.join(DATA_DIR, "store-monitor.sqlite3"), la
 
 if __name__ == "__main__":
     store_monitor.start()
-    if os.environ.get("ENABLE_TELEGRAM") == "1":
+    if os.environ.get("ENABLE_TELEGRAM", "1") != "0":
         threading.Thread(target=telegram_polling_loop, daemon=True).start()
     host = "127.0.0.1" if access_control.local_setup else "0.0.0.0"
     port = int(os.environ.get("PORT", "4567"))
