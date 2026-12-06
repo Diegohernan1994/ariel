@@ -339,78 +339,137 @@
       </div>
 
       <!-- BLOQUE 4: CMS TIENDA WEB & AGENTE IA (MISS WAPAS) -->
-      <div id="store-cms-card" data-tool-section="store-cms" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
-            <i class="fa-solid fa-store text-[#A84438]"></i>
-            <span>4. Tienda Web & Agente IA (Fuente Oficial)</span>
-          </h2>
-          <div class="flex items-center gap-1.5">
-            <span id="cms-save-badge" class="text-[10px] text-[#3B5E46] bg-[#eef6f0] px-2 py-0.5 rounded-full font-bold hidden">
-              <i class="fa-solid fa-check"></i> Sincronizado
+      <div id="store-cms-card" data-tool-section="store-cms" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-5 shadow-sm space-y-5">
+        <!-- Encabezado principal -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#ececec]">
+          <div>
+            <h2 class="font-bold text-base text-[#171717] flex items-center gap-2">
+              <i class="fa-solid fa-store text-[#171717]" aria-hidden="true"></i>
+              <span>Tienda Web y Agente IA</span>
+            </h2>
+            <p class="text-xs text-[#6B706C] mt-0.5">Editá catálogo, precios, stock y reglas del asistente. Al guardar se actualiza la tienda en vivo.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="cms-save-badge" class="text-xs text-[#2F4B38] bg-[#eef6f0] border border-[#cde3d2] px-3 py-1 rounded-full font-semibold hidden">
+              Guardado y sincronizado
             </span>
-            <button type="button" onclick="addStoreCmsProduct()" class="px-2.5 py-1 rounded-lg bg-[#fafafa] hover:bg-[#e8e8e8] text-[#171717] border border-[#d4d4d4] text-[11px] font-bold">
-              + Nuevo Producto
-            </button>
-            <button type="button" id="btn-save-store-cms" onclick="saveStoreCms()" class="px-3 py-1 rounded-lg bg-[#A84438] hover:bg-[#8E352B] text-white text-[11px] font-bold flex items-center gap-1 transition shadow-sm">
-              <i class="fa-solid fa-floppy-disk"></i> <span>Guardar en Tienda + IA</span>
+            <button type="button" id="btn-save-store-cms" onclick="saveStoreCms()" class="px-4 py-2 rounded-xl bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">
+              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+              <span>Guardar cambios</span>
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-2.5 text-[11px]">
-          <label class="block">
-            <span class="text-[#6B706C] font-semibold">Nombre Tienda</span>
-            <input id="cms-brand-name" type="text" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
-          </label>
-          <label class="block">
-            <span class="text-[#6B706C] font-semibold">Teléfono</span>
-            <input id="cms-phone" type="text" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
-          </label>
-          <label class="block">
-            <span class="text-[#6B706C] font-semibold">Envío Gratis ($)</span>
-            <input id="cms-free-ship" type="number" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
-          </label>
-          <label class="block">
-            <span class="text-[#6B706C] font-semibold">% OFF Transf.</span>
-            <input id="cms-transf-pct" type="number" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
-          </label>
+        <!-- Sub-pestañas internas claras -->
+        <div class="flex flex-wrap gap-2 border-b border-[#ececec] pb-3" role="tablist" aria-label="Secciones de Tienda Web y Agente IA">
+          <button type="button" data-cms-tab="catalog" onclick="switchCmsTab('catalog')" class="cms-subtab px-3.5 py-2 rounded-lg text-xs font-bold bg-[#171717] text-white transition">
+            Catálogo de Productos
+          </button>
+          <button type="button" data-cms-tab="store" onclick="switchCmsTab('store')" class="cms-subtab px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#f4f4f4] text-[#444] hover:bg-[#eaeaea] transition">
+            Datos de la Tienda
+          </button>
+          <button type="button" data-cms-tab="agent" onclick="switchCmsTab('agent')" class="cms-subtab px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#f4f4f4] text-[#444] hover:bg-[#eaeaea] transition">
+            Agente IA de la Tienda
+          </button>
         </div>
 
-        <div class="bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-2.5 space-y-2 text-[11px]">
-          <div class="font-bold text-[#2C302E] flex items-center gap-1.5">
-            <i class="fa-solid fa-robot text-[#A84438]"></i>
-            <span>Agente IA de la Tienda (Bienvenida y Reglas)</span>
+        <!-- SUB-PESTAÑA 1: CATÁLOGO DE PRODUCTOS -->
+        <div id="cms-pane-catalog" data-cms-pane="catalog" class="space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3 bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-3.5">
+            <label class="flex-1 min-w-[220px] block">
+              <span class="block text-[11px] font-bold uppercase tracking-wide text-[#555] mb-1">Producto seleccionado</span>
+              <select id="cms-product-select" onchange="loadCmsProductEditor()" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]"></select>
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg border border-[#d4d4d4] bg-white cursor-pointer select-none">
+                <input id="cms-p-stock" type="checkbox" onchange="syncCmsProductField('stock', this.checked)" class="accent-black" />
+                <span>Stock disponible</span>
+              </label>
+              <button type="button" onclick="addStoreCmsProduct()" class="px-3 py-2 rounded-lg bg-white hover:bg-[#f0f0f0] text-[#171717] border border-[#d4d4d4] text-xs font-semibold transition">
+                + Nuevo producto
+              </button>
+            </div>
           </div>
-          <label class="block">
-            <span class="text-[#6B706C] font-semibold">Mensaje de bienvenida del chat</span>
-            <input id="cms-agent-welcome" type="text" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
-          </label>
-          <label class="block">
-            <span class="text-[#6B706C] font-semibold">Reglas del Agente IA (una por línea)</span>
-            <textarea id="cms-agent-rules" rows="3" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
-          </label>
-        </div>
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <select id="cms-product-select" onchange="loadCmsProductEditor()" class="flex-1 bg-[#fafafa] border border-[#d4d4d4] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#171717]"></select>
-            <label class="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-[#d4d4d4] bg-[#fafafa] cursor-pointer">
-              <input id="cms-p-stock" type="checkbox" onchange="syncCmsProductField('stock', this.checked)" />
-              <span>Con Stock</span>
+          <!-- Datos principales del producto -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Nombre del producto</span>
+              <input id="cms-p-nombre" oninput="syncCmsProductField('nombre', this.value)" placeholder="Ej: Almohada Viscoelástica Equilibrio" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Categoría</span>
+              <input id="cms-p-categoria" oninput="syncCmsProductField('categoria', this.value)" placeholder="Ej: Almohadas Viscoelásticas" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Precio de lista (ARS)</span>
+              <input id="cms-p-precio" type="number" oninput="syncCmsProductField('precio', Number(this.value))" placeholder="Ej: 34900" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Precio anterior tachado (ARS)</span>
+              <input id="cms-p-precio-ant" type="number" oninput="syncCmsProductField('precioAnterior', Number(this.value))" placeholder="Ej: 42900" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Densidad o calidad</span>
+              <input id="cms-p-densidad" oninput="syncCmsProductField('densidad', this.value)" placeholder="Ej: 45 kg/m³ (Firmeza Intermedia)" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Plazas o medidas</span>
+              <input id="cms-p-plazas" oninput="syncCmsProductField('plazas', this.value)" placeholder="Ej: Estándar 65 x 40 x 13 cm" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]" />
             </label>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-            <input id="cms-p-nombre" oninput="syncCmsProductField('nombre', this.value)" placeholder="Nombre del producto" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
-            <input id="cms-p-categoria" oninput="syncCmsProductField('categoria', this.value)" placeholder="Categoría" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
-            <input id="cms-p-precio" type="number" oninput="syncCmsProductField('precio', Number(this.value))" placeholder="Precio Lista ($)" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
-            <input id="cms-p-precio-ant" type="number" oninput="syncCmsProductField('precioAnterior', Number(this.value))" placeholder="Precio Tachado ($)" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
-            <input id="cms-p-densidad" oninput="syncCmsProductField('densidad', this.value)" placeholder="Densidad / Calidad" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
-            <input id="cms-p-plazas" oninput="syncCmsProductField('plazas', this.value)" placeholder="Plazas / Medidas" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+
+          <!-- Textos descriptivos -->
+          <div class="space-y-3 pt-2 border-t border-[#ececec]">
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Descripción comercial</span>
+              <textarea id="cms-p-desc" rows="3" oninput="syncCmsProductField('descripcion', this.value)" placeholder="Qué es el producto y sus materiales principales..." class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] leading-relaxed focus:outline-none focus:border-[#171717]"></textarea>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Uso recomendado (para quién es ideal)</span>
+              <textarea id="cms-p-uso" rows="2" oninput="syncCmsProductField('uso', this.value)" placeholder="Postura al dormir, tipo de cama, clima o necesidad..." class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] leading-relaxed focus:outline-none focus:border-[#171717]"></textarea>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Recomendaciones y cuidados (una por línea)</span>
+              <textarea id="cms-p-recs" rows="3" oninput="syncCmsProductField('recomendaciones', this.value.split('\n').filter(Boolean))" placeholder="Instrucciones de lavado y conservación..." class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] leading-relaxed focus:outline-none focus:border-[#171717]"></textarea>
+            </label>
           </div>
-          <textarea id="cms-p-desc" rows="2" oninput="syncCmsProductField('descripcion', this.value)" placeholder="Descripción oficial del producto" class="w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
-          <textarea id="cms-p-uso" rows="2" oninput="syncCmsProductField('uso', this.value)" placeholder="Uso recomendado" class="w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
-          <textarea id="cms-p-recs" rows="2" oninput="syncCmsProductField('recomendaciones', this.value.split('\n').filter(Boolean))" placeholder="Recomendaciones y cuidados (una por línea)" class="w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
+        </div>
+
+        <!-- SUB-PESTAÑA 2: DATOS DE LA TIENDA -->
+        <div id="cms-pane-store" data-cms-pane="store" hidden class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Nombre comercial de la tienda</span>
+              <input id="cms-brand-name" type="text" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Teléfono visible en cabecera y pie</span>
+              <input id="cms-phone" type="text" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Monto mínimo para envío gratis (ARS)</span>
+              <input id="cms-free-ship" type="number" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Descuento por transferencia bancaria (%)</span>
+              <input id="cms-transf-pct" type="number" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+          </div>
+        </div>
+
+        <!-- SUB-PESTAÑA 3: AGENTE IA DE LA TIENDA -->
+        <div id="cms-pane-agent" data-cms-pane="agent" hidden class="space-y-4">
+          <label class="block">
+            <span class="block text-xs font-semibold text-[#2C302E] mb-1">Mensaje de bienvenida del chat</span>
+            <p class="text-[11px] text-[#6B706C] mb-1.5">Es el primer mensaje que ve el visitante al abrir el asistente en la tienda.</p>
+            <textarea id="cms-agent-welcome" rows="2" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] leading-relaxed focus:outline-none focus:border-[#171717]"></textarea>
+          </label>
+          <label class="block">
+            <span class="block text-xs font-semibold text-[#2C302E] mb-1">Reglas de comportamiento del Asesor IA (una por línea)</span>
+            <p class="text-[11px] text-[#6B706C] mb-1.5">Instrucciones obligatorias que sigue el agente al responder consultas y derivar al pago.</p>
+            <textarea id="cms-agent-rules" rows="6" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] leading-relaxed focus:outline-none focus:border-[#171717]"></textarea>
+          </label>
         </div>
       </div>
 
@@ -1765,6 +1824,20 @@
     let storeCmsDirty = false;
     let storeCmsState = { storefrontConfig: {}, storeCatalog: [], storeAgentConfig: {} };
 
+    function switchCmsTab(tabName) {
+      document.querySelectorAll('#store-cms-card [data-cms-pane]').forEach(pane => {
+        pane.hidden = pane.getAttribute('data-cms-pane') !== tabName;
+      });
+      document.querySelectorAll('#store-cms-card [data-cms-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-cms-tab') === tabName;
+        btn.classList.toggle('bg-[#171717]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-[#f4f4f4]', !active);
+        btn.classList.toggle('text-[#444]', !active);
+      });
+    }
+
     function renderStoreCmsEditor() {
       const cfg = storeCmsState.storefrontConfig || {};
       const ag = storeCmsState.storeAgentConfig || {};
@@ -1780,7 +1853,7 @@
       if (sel) {
         const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
         sel.innerHTML = storeCmsState.storeCatalog.map((p, i) =>
-          `<option value="${i}">${p.stock ? '🟢' : '🔴 Sin stock ·'} ${p.nombre} ($${Number(p.precio || 0).toLocaleString('es-AR')})</option>`
+          `<option value="${i}">${p.stock ? '[Con stock]' : '[Sin stock]'} ${p.nombre} — $${Number(p.precio || 0).toLocaleString('es-AR')}</option>`
         ).join('');
         if (storeCmsState.storeCatalog[prevIdx]) sel.selectedIndex = prevIdx;
       }
@@ -1880,7 +1953,7 @@
       } catch (e) {
         console.error('Error guardando CMS tienda:', e);
       } finally {
-        if (btn) btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Guardar en Tienda + IA</span>';
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> <span>Guardar cambios</span>';
       }
     }
 
