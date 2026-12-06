@@ -10,5 +10,446 @@
     "learnedRules": [],
     "campaignHistory": []
   },
-  "chatHistory": []
+  "chatHistory": [],
+  "storefrontConfig": {
+    "brandName": "Miss Wapas",
+    "tagline": "Blanquería & Descanso · Envíos a Todo el País",
+    "location": "Argentina",
+    "phoneDisplay": "+54 9 351 555-0192",
+    "whatsappNumber": "5493515550192",
+    "email": "hola@misswapas.com.ar",
+    "hours": "Lunes a Sábados de 9:00 a 20:00 hs",
+    "transferDiscountPercent": 15,
+    "freeShippingThreshold": 120000,
+    "shippingRates": {
+      "domicilioEstandar": {
+        "id": "domicilio-estandar",
+        "label": "Envío a Domicilio (Todo el País · Andreani / Correo)",
+        "eta": "3 a 6 días hábiles",
+        "price": 8900
+      },
+      "sucursalCorreo": {
+        "id": "sucursal-correo",
+        "label": "Retiro en Sucursal Andreani / Correo Argentino",
+        "eta": "2 a 5 días hábiles",
+        "price": 6500
+      },
+      "envioPrioritario": {
+        "id": "envio-prioritario",
+        "label": "Envío Prioritario / Moto Mensajería Express",
+        "eta": "24 a 48 hs hábiles",
+        "price": 4900
+      }
+    },
+    "howToBuySteps": [
+      {
+        "step": 1,
+        "title": "Elegí tu producto",
+        "text": "Explorá el catálogo por categoría o consultale al Asesor IA para comparar densidades, hilos o medidas según tu cama y postura."
+      },
+      {
+        "step": 2,
+        "title": "Sumalo al carrito o pedilo por IA",
+        "text": "Hacé clic en el ícono de carrito en cualquier tarjeta, o pedile directamente al Asesor IA: Quiero pedir [producto] para ir directo al pago."
+      },
+      {
+        "step": 3,
+        "title": "Elegí tu envío nacional",
+        "text": "En /pago elegís envío prioritario (24-48 hs), retiro en sucursal Andreani / Correo Argentino o envío a domicilio. ¡Gratis desde .000!"
+      },
+      {
+        "step": 4,
+        "title": "Pagá y recibí tu pedido",
+        "text": "Accedé automáticamente al 15% OFF pagando por transferencia bancaria o elegí tarjeta en hasta 3 cuotas sin interés al precio de lista."
+      }
+    ],
+    "exchangesPolicy": [
+      "Podés solicitar un cambio dentro de los 30 días corridos desde que recibís tu pedido.",
+      "Por razones de higiene en productos de descanso (almohadas, sábanas y cubrecolchones), el producto debe estar sin uso, sin lavar y en su empaque original cerrado.",
+      "Si recibiste un producto con falla de fabricación o distinto al que pediste, el retiro y reenvío corren 100% a nuestro cargo.",
+      "Si el cambio es por preferencia de medida, color o densidad, el envío de ida y vuelta corre por cuenta del comprador."
+    ],
+    "returnsPolicy": [
+      "Contás con 10 días corridos de derecho de arrepentimiento desde la recepción de la compra (Ley 24.240 de Defensa del Consumidor), siempre que el artículo conserve su embalaje original intacto y sin uso.",
+      "Una vez recibido y verificado el estado del producto, el reintegro se realiza por el mismo medio de pago dentro de las 48 a 72 hs hábiles.",
+      "Todos los productos viscoelásticos cuentan con garantía ante defectos de espuma o costuras de fábrica."
+    ]
+  },
+  "storeCatalog": [
+    {
+      "id": "almohada-visco-soft-baja",
+      "categoria": "Almohadas Viscoelásticas",
+      "nombre": "Almohada Viscoelástica Soft Cloud",
+      "subtitulo": "Baja Densidad (35 kg/m³) · Sensación Nube",
+      "densidad": "35 kg/m³ (Firmeza Suave)",
+      "plazas": "Estándar 60 x 40 x 11 cm",
+      "precioAnterior": 36900,
+      "precio": 29900,
+      "stock": true,
+      "badge": "Suave",
+      "rating": 4.8,
+      "reviews": 34,
+      "imagen": "/images/productos/almohada-visco-soft-baja.jpg",
+      "descripcion": "Almohada viscoelástica de formato tradicional y densidad suave (35 kg/m³). Se adapta con facilidad al peso de la cabeza sin ofrecer resistencia excesiva, brindando sensación mullida de efecto nube con recuperación lenta.",
+      "uso": "Ideal para personas que duermen boca abajo, contextura pequeña/media o quienes pasan de almohada de vellón a viscoelástica por primera vez y prefieren menor altura y firmeza suave.",
+      "recomendaciones": [
+        "No lavar el núcleo viscoelástico en lavarropas ni sumergirlo en agua.",
+        "Lavar únicamente la funda exterior desmontable con agua fría y jabón neutro.",
+        "Ventilar en un ambiente seco y a la sombra cada 15 días; evitar sol directo.",
+        "Apta para fundas estándar de 50 x 70 cm o 60 x 40 cm."
+      ]
+    },
+    {
+      "id": "almohada-visco-equilibrio-media",
+      "categoria": "Almohadas Viscoelásticas",
+      "nombre": "Almohada Viscoelástica Equilibrio",
+      "subtitulo": "Densidad Media (45 kg/m³) · Soporte Balanceado",
+      "densidad": "45 kg/m³ (Firmeza Intermedia)",
+      "plazas": "Estándar 65 x 40 x 13 cm",
+      "precioAnterior": 42900,
+      "precio": 34900,
+      "stock": true,
+      "badge": "Más vendido",
+      "rating": 4.9,
+      "reviews": 68,
+      "imagen": "/images/productos/almohada-visco-equilibrio-media.jpg",
+      "descripcion": "Almohada viscoelástica clásica de densidad intermedia (45 kg/m³) con funda matelaseada respirable con cierre. Ofrece el punto justo entre suavidad inicial y sostén constante para evitar que la cabeza se hunda hasta el colchón.",
+      "uso": "Uso versátil para quienes duermen boca arriba o cambian de postura durante la noche (de costado y boca arriba). Es la opción más equilibrada para uso diario en adultos.",
+      "recomendaciones": [
+        "Dejar airear 2 a 4 horas al recibirla para que recupere su volumen completo.",
+        "Usar siempre con funda protectora para prolongar la vida útil del tejido.",
+        "No doblar ni enrollar de forma prolongada para no dañar la estructura celular.",
+        "Limpiar el núcleo solo con paño húmedo si hiciera falta y secar a la sombra."
+      ]
+    },
+    {
+      "id": "almohada-visco-cervical-alta",
+      "categoria": "Almohadas Viscoelásticas",
+      "nombre": "Almohada Cervical Ortopédica Pro",
+      "subtitulo": "Alta Densidad (60 kg/m³) · Contorno Doble Altura",
+      "densidad": "60 kg/m³ (Firmeza Alta)",
+      "plazas": "Ergonómica 60 x 35 x 12/10 cm (doble onda)",
+      "precioAnterior": 49900,
+      "precio": 39900,
+      "stock": true,
+      "badge": "Ortopédica",
+      "rating": 4.9,
+      "reviews": 52,
+      "imagen": "/images/productos/almohada-visco-cervical-alta.jpg",
+      "descripcion": "Almohada anatómica moldeada en viscoelástico de alta densidad (60 kg/m³) con diseño de doble onda (12 cm en el lóbulo alto y 10 cm en el bajo). Mantiene la columna cervical alineada y libera puntos de presión en cuello y hombros.",
+      "uso": "Especialmente diseñada para quienes duermen de costado o boca arriba y sufren contracturas, rigidez matutina, bruxismo leve o buscan máximo sostén ortopédico sin deformación.",
+      "recomendaciones": [
+        "Usar el lado más alto (12 cm) para dormir de costado y el lado más bajo (10 cm) para dormir boca arriba.",
+        "Prever un período de adaptación postural de 3 a 5 noches si venís de una almohada blanda.",
+        "Funda exterior lavable a máquina en ciclo delicado (no usar secadora ni blanqueadores).",
+        "No exponer el núcleo al calor directo (estufas, planchas o sol fuerte)."
+      ]
+    },
+    {
+      "id": "almohada-visco-gel-fresca",
+      "categoria": "Almohadas Viscoelásticas",
+      "nombre": "Almohada Viscoelástica Fresh Gel",
+      "subtitulo": "Densidad Media-Alta (50 kg/m³) · Placa Termorreguladora",
+      "densidad": "50 kg/m³ + Lámina de Gel Frío",
+      "plazas": "Estándar 62 x 40 x 13 cm",
+      "precioAnterior": 54900,
+      "precio": 44900,
+      "stock": false,
+      "alternativas": [
+        "almohada-visco-equilibrio-media",
+        "almohada-visco-cervical-alta"
+      ],
+      "badge": "Sin stock",
+      "rating": 4.8,
+      "reviews": 29,
+      "imagen": "/images/productos/almohada-visco-gel-fresca.jpg",
+      "descripcion": "Combina un núcleo viscoelástico de densidad media-alta (50 kg/m³) con una placa superior de gel refrescante que disipa el calor corporal acumulado durante el descanso.",
+      "uso": "Recomendada para personas calurosas, que transpiran al dormir o viven en zonas cálidas, y buscan soporte firme-medio sin acumulación térmica.",
+      "recomendaciones": [
+        "Utilizar con la cara de gel hacia arriba en contacto con la funda.",
+        "Acompañar preferentemente con fundas de algodón o percal respirable para no bloquear el efecto fresco.",
+        "No pinchar, raspar ni aplicar alcohol sobre la placa de gel.",
+        "Lavar únicamente la funda desmontable."
+      ]
+    },
+    {
+      "id": "acolchado-microfibra-1plaza",
+      "categoria": "Acolchados",
+      "nombre": "Acolchado Reversible Microfibra Soft",
+      "subtitulo": "1 Plaza / 1 ½ Plazas · Liviano Todo el Año",
+      "densidad": "Microfibra Brush 90 g/m² · Relleno 180 g/m²",
+      "plazas": "1 ½ Plazas (160 x 240 cm)",
+      "precioAnterior": 51900,
+      "precio": 42900,
+      "stock": true,
+      "badge": "Reversible",
+      "rating": 4.7,
+      "reviews": 21,
+      "imagen": "/images/productos/acolchado-microfibra-1plaza.jpg",
+      "descripcion": "Acolchado reversible bicolor (verde salvia / gris claro) confeccionado en microfibra suave al tacto, con matelaseado uniforme que evita que el relleno se desplace. Liviano, práctico y de secado rápido.",
+      "uso": "Ideal para camas individuales (colchones de 80 a 100 cm), habitaciones juveniles o de huéspedes. Abrigo intermedio pensado para primavera, otoño y noches templadas.",
+      "recomendaciones": [
+        "Apto lavarropas doméstico (capacidad mínima 7-8 kg) en programa delicado con agua fría.",
+        "Secar colgado a la sombra; no requiere planchado.",
+        "No usar lavandina ni suavizantes en exceso para cuidar la fibra siliconada.",
+        "Rotar los lados periódicamente para renovar el aspecto de la habitación."
+      ]
+    },
+    {
+      "id": "acolchado-corderito-2plazas",
+      "categoria": "Acolchados",
+      "nombre": "Acolchado Invierno Corderito Sherpa Premium",
+      "subtitulo": "2 Plazas / Queen · Térmico Alto Abrigo",
+      "densidad": "Flannel 220 g/m² + Sherpa 240 g/m²",
+      "plazas": "2 Plazas / Queen (230 x 250 cm)",
+      "precioAnterior": 89900,
+      "precio": 74900,
+      "stock": true,
+      "badge": "Invierno",
+      "rating": 4.9,
+      "reviews": 45,
+      "imagen": "/images/productos/acolchado-corderito-2plazas.jpg",
+      "descripcion": "Acolchado invernal de gran volumen y abrigo extremo. Posee cara superior en flannel velvet aterciopelado gris carbón y reverso en corderito sherpa suave que retiene el calor corporal al instante.",
+      "uso": "Pensado para camas de 140 a 160 cm, inviernos fríos, dormitorios poco calefaccionados o personas friolentas que buscan acostarse en una cama cálida sin sumar varias frazadas.",
+      "recomendaciones": [
+        "Lavar en lavarropas de gran capacidad (10 kg o más) o tintorería para evitar forzar el tambor.",
+        "Usar agua fría, jabón líquido suave y centrifugado bajo.",
+        "No planchar ni usar secadora a alta temperatura (el calor intenso apelmaza el sherpa).",
+        "Guardar en bolsa respirable durante el verano en lugar seco."
+      ]
+    },
+    {
+      "id": "acolchado-plumon-algodon-2plazas",
+      "categoria": "Acolchados",
+      "nombre": "Edredón Nórdico Percal 200 Hilos Hotelero",
+      "subtitulo": "2 Plazas / Queen · Calidad Superior Respirable",
+      "densidad": "Algodón Percal 200 Hilos · Relleno 300 g/m²",
+      "plazas": "2 Plazas / Queen (240 x 250 cm)",
+      "precioAnterior": 108900,
+      "precio": 89900,
+      "stock": true,
+      "badge": "Hotelero",
+      "rating": 5,
+      "reviews": 39,
+      "imagen": "/images/productos/acolchado-plumon-algodon-2plazas.jpg",
+      "descripcion": "Edredón estilo hotelero confeccionado en algodón percal de 200 hilos con costuras en cuadros (baffle box) que distribuyen de forma pareja el relleno hipoalergénico efecto plumón. Abriga sin sofocar.",
+      "uso": "Ideal para camas de 140 a 160 cm para quienes buscan estética de hotel, confort térmico regulado (sin transpirar) y materiales hipoalergénicos de gama alta.",
+      "recomendaciones": [
+        "Se recomienda usar con funda nórdica desmontable para facilitar el lavado frecuente.",
+        "Sacudir suavemente al tender la cama para recuperar el volumen esponjoso del relleno.",
+        "Lavar en ciclo suave con agua fría o hasta 30 °C.",
+        "Secar completamente antes de guardar para evitar humedad."
+      ]
+    },
+    {
+      "id": "sabanas-microfibra-1plaza",
+      "categoria": "Sábanas",
+      "nombre": "Juego de Sábanas Microfibra Brush Tacto Pétalo",
+      "subtitulo": "1 ½ Plazas · Económicas y Antiarrugas",
+      "densidad": "Microfibra Cepillada 95 g/m²",
+      "plazas": "1 ½ Plazas (colchón 90 x 190 x 25 cm)",
+      "precioAnterior": 29900,
+      "precio": 24900,
+      "stock": true,
+      "badge": "Prácticas",
+      "rating": 4.6,
+      "reviews": 41,
+      "imagen": "/images/productos/sabanas-microfibra-1plaza.jpg",
+      "descripcion": "Juego de sábanas de 3 piezas (ajustable, plana y 1 funda 50x70 cm) en microfibra cepillada extra suave. No se arruga prácticamente nada, seca muy rápido y mantiene el color lavado tras lavado.",
+      "uso": "Ideal para uso diario en camas de 1 o 1 ½ plazas, cuartos juveniles, alquileres temporarios o para tener juegos de recambio prácticos y económicos.",
+      "recomendaciones": [
+        "Lavar con agua fría o tibia (máx. 30 °C) antes del primer uso.",
+        "No requiere plancha; colgar bien estiradas para un acabado liso.",
+        "Evitar temperaturas altas en secadora.",
+        "No lavar junto a prendas con cierres o abrojos que puedan enganchar la tela."
+      ]
+    },
+    {
+      "id": "sabanas-percal-200-2plazas",
+      "categoria": "Sábanas",
+      "nombre": "Juego de Sábanas Percal 200 Hilos 100% Algodón",
+      "subtitulo": "2 Plazas / Queen · Frescas, Mate y Respirables",
+      "densidad": "100% Algodón Percal 200 Hilos Reales",
+      "plazas": "2 Plazas / Queen (colchón 160 x 200 x 30 cm)",
+      "precioAnterior": 64900,
+      "precio": 54900,
+      "stock": true,
+      "badge": "100% Algodón",
+      "rating": 4.9,
+      "reviews": 57,
+      "imagen": "/images/productos/sabanas-percal-200-2plazas.jpg",
+      "descripcion": "Juego de sábanas de 4 piezas (ajustable, plana y 2 fundas 50x75 cm) tejido en percal 100% algodón de 200 hilos reales. Acabado mate, tacto fresco y alta durabilidad que mejora con cada lavado.",
+      "uso": "Recomendado para camas de 2 plazas o Queen (hasta 30 cm de alto). Especialmente valorado por personas de piel sensible, calurosas o que prefieren fibras 100% naturales.",
+      "recomendaciones": [
+        "Lavar con agua fría o hasta 40 °C con colores similares.",
+        "El algodón puro puede encoger levemente en el primer lavado; viene dimensionado contemplando ese ajuste.",
+        "Secar a la sombra para conservar la firmeza de la fibra y evitar decoloración.",
+        "Planchar a temperatura media si se desea un acabado más prolijo."
+      ]
+    },
+    {
+      "id": "sabanas-saten-300-2plazas",
+      "categoria": "Sábanas",
+      "nombre": "Juego de Sábanas Satén 300 Hilos Algodón Peinado",
+      "subtitulo": "2 Plazas / Queen · Línea Hotel Premium",
+      "densidad": "100% Algodón Peinado Satén 300 Hilos",
+      "plazas": "2 Plazas / Queen (colchón 160 x 200 x 35 cm)",
+      "precioAnterior": 94900,
+      "precio": 78900,
+      "stock": true,
+      "badge": "Premium",
+      "rating": 5,
+      "reviews": 31,
+      "imagen": "/images/productos/sabanas-saten-300-2plazas.jpg",
+      "descripcion": "Juego de lujo de 4 piezas (ajustable, plana y 2 fundas 50x80 cm) confeccionado en algodón peinado de 300 hilos con ligamento satén, que otorga caída fluida, suavidad sedosa y brillo sutil elegante.",
+      "uso": "Ideal para colchones altos (hasta 35 cm, con pillow top) de 2 plazas o Queen, parejas que buscan máximo confort hotelero de gama alta o regalos especiales.",
+      "recomendaciones": [
+        "Lavar en ciclo delicado con agua fría y jabón neutro líquido (sin blanqueadores ópticos).",
+        "No sobrecargar el lavarropas para evitar quiebres marcados en la tela.",
+        "Retirar apenas termine el lavado y tender estirado; planchar del revés a temperatura tibia si se desea.",
+        "No usar suavizante siliconado en exceso porque reduce la respirabilidad natural del algodón."
+      ]
+    },
+    {
+      "id": "cubrecolchon-impermeable-2plazas",
+      "categoria": "Protectores y Cubrecolchones",
+      "nombre": "Cubrecolchón Impermeable & Respirable Bamboo",
+      "subtitulo": "2 Plazas / Queen · Matelaseado Silencioso",
+      "densidad": "Fibra de Bambú + Membrana PU Silenciosa",
+      "plazas": "2 Plazas / Queen (160 x 200 x 35 cm)",
+      "precioAnterior": 46900,
+      "precio": 38900,
+      "stock": true,
+      "badge": "Impermeable",
+      "rating": 4.8,
+      "reviews": 27,
+      "imagen": "/images/productos/cubrecolchon-impermeable-2plazas.jpg",
+      "descripcion": "Protector de colchón acolchado con superficie suave de bambú y barrera impermeable respirable que bloquea líquidos, sudor y ácaros sin hacer ruido plástico ni dar calor.",
+      "uso": "Imprescindible para proteger colchones nuevos, hogares con niños o mascotas, o personas que buscan higiene extra y prevención de alergias.",
+      "recomendaciones": [
+        "Lavar en lavarropas con agua fría o hasta 30 °C en ciclo suave.",
+        "No planchar, no usar lavandina ni secadora a alta temperatura (daña la membrana impermeable).",
+        "Secar colgado a la sombra."
+      ]
+    },
+    {
+      "id": "topper-viscoelastico-2plazas",
+      "categoria": "Toppers y Descanso Terapéutico",
+      "nombre": "Topper Viscoelástico Ortopédico 5 cm",
+      "subtitulo": "2 Plazas / Queen · Densidad 50 kg/m³",
+      "densidad": "Placa Viscoelástica 50 kg/m³ (5 cm)",
+      "plazas": "2 Plazas / Queen (160 x 200 x 5 cm)",
+      "precioAnterior": 154900,
+      "precio": 129900,
+      "stock": true,
+      "badge": "Envío Gratis",
+      "rating": 4.9,
+      "reviews": 19,
+      "imagen": "/images/productos/topper-viscoelastico-2plazas.jpg",
+      "descripcion": "Sobrecolchón de espuma viscoelástica de 5 cm que se coloca encima del colchón actual mediante bandas elásticas en las esquinas. Alivia puntos de presión en caderas y hombros y renueva la superficie de descanso.",
+      "uso": "Ideal para ablandar colchones demasiado firmes, mejorar un colchón con desgaste leve o sumar ergonomía viscoelástica sin comprar un colchón nuevo.",
+      "recomendaciones": [
+        "Desembalar y dejar expandir 24 horas sobre la cama antes del primer uso.",
+        "Lavar únicamente la funda exterior desmontable; no mojar la placa viscoelástica.",
+        "Rotar cabeza-pies cada 3 meses para desgaste parejo."
+      ]
+    },
+    {
+      "id": "almohada-entrepiernas-visco",
+      "categoria": "Toppers y Descanso Terapéutico",
+      "nombre": "Almohada Ergonómica Entrepiernas Viscoelástica",
+      "subtitulo": "Alivio Lumbar, Ciático y Cadera · 55 kg/m³",
+      "densidad": "Viscoelástico Moldeado 55 kg/m³",
+      "plazas": "Anatómica 25 x 23 x 15 cm",
+      "precioAnterior": 27900,
+      "precio": 22900,
+      "stock": true,
+      "badge": "Terapéutica",
+      "rating": 4.8,
+      "reviews": 44,
+      "imagen": "/images/productos/almohada-entrepiernas-visco.jpg",
+      "descripcion": "Almohada con forma de reloj de arena diseñada para colocarse entre las rodillas o muslos al dormir de costado. Mantiene las caderas, la pelvis y la zona lumbar alineadas durante toda la noche.",
+      "uso": "Muy recomendada para quienes duermen de costado, embarazadas, personas con lumbalgia, dolor de ciático o molestias en rodillas.",
+      "recomendaciones": [
+        "Colocar con la curva contorneada entre las rodillas para evitar que las piernas choquen.",
+        "Funda lavable a máquina en ciclo delicado; núcleo viscoelástico no lavable.",
+        "Excelente complemento para combinar con la Almohada Cervical Ortopédica Pro."
+      ]
+    },
+    {
+      "id": "cover-verano-waffle-2plazas",
+      "categoria": "Covers, Mantas y Frazadas",
+      "nombre": "Cover de Verano + Manta Pie de Cama Waffle",
+      "subtitulo": "2 Plazas / Queen · Media Estación & Verano",
+      "densidad": "Cover Bouti 120 g/m² + Algodón Waffle",
+      "plazas": "2 Plazas / Queen (Cover 230x250 + Manta 150x220 cm)",
+      "precioAnterior": 77900,
+      "precio": 64900,
+      "stock": true,
+      "badge": "Nuevo",
+      "rating": 4.8,
+      "reviews": 16,
+      "imagen": "/images/productos/cover-verano-waffle-2plazas.jpg",
+      "descripcion": "Set liviano de diseño contemporáneo en tono terracota/arena compuesto por colcha bouti matelaseada fina, 2 fundas de almohadón (50x70 cm) y manta texturada waffle al pie de la cama.",
+      "uso": "Perfecto para primavera, verano o habitaciones cálidas donde un acolchado tradicional resulta pesado.",
+      "recomendaciones": [
+        "Lavar en ciclo suave con agua fría; secar a la sombra.",
+        "La manta waffle debe lavarse preferentemente dentro de bolsa de lavado para evitar enganches en el tejido."
+      ]
+    },
+    {
+      "id": "juego-toallas-hotelero-500g",
+      "categoria": "Línea Baño",
+      "nombre": "Juego de Toalla y Toallón 100% Algodón Hotelero",
+      "subtitulo": "500 g/m² · Alta Absorción y Suavidad",
+      "densidad": "100% Algodón Peinado Doble Rizo 500 g/m²",
+      "plazas": "Toallón 90 x 150 cm + Toalla 50 x 90 cm",
+      "precioAnterior": 44900,
+      "precio": 36900,
+      "stock": true,
+      "badge": "Baño",
+      "rating": 4.7,
+      "reviews": 23,
+      "imagen": "/images/productos/juego-toallas-hotelero-500g.jpg",
+      "descripcion": "Set de baño de dos piezas confeccionado en puro algodón de 500 gramos por metro cuadrado, con rizo denso de secado rápido y terminación reforzada para uso intensivo.",
+      "uso": "Ideal para uso diario exigente, renovación de blanquería de baño, alquileres temporarios o regalo.",
+      "recomendaciones": [
+        "Lavar antes del primer uso para activar la capacidad de absorción del algodón.",
+        "Evitar el uso excesivo de suavizante porque recubre las fibras y reduce la absorción.",
+        "No usar lavandina en colores."
+      ]
+    },
+    {
+      "id": "pack-cama-lista-2plazas",
+      "categoria": "Combos / Packs Ahorro",
+      "nombre": "Pack Cama Lista 2 Plazas / Queen",
+      "subtitulo": "Sábanas Percal 200 Hilos + Edredón Nórdico + 2 Almohadas Equilibrio",
+      "densidad": "Combo Completo · Ahorro 15% + Envío Gratis",
+      "plazas": "2 Plazas / Queen Completo (7 piezas)",
+      "precioAnterior": 214600,
+      "precio": 184900,
+      "stock": true,
+      "isCombo": true,
+      "badge": "Combo -15%",
+      "rating": 5,
+      "reviews": 38,
+      "imagen": "/images/productos/pack-cama-lista-2plazas.jpg",
+      "descripcion": "Solución completa para vestir y equipar una cama de 2 plazas o Queen en un solo pedido: incluye 1 Juego de Sábanas Percal 200 Hilos 100% Algodón, 1 Edredón Nórdico Percal Hotelero y 2 Almohadas Viscoelásticas Equilibrio (45 kg/m³).",
+      "uso": "Pensado para mudanzas, renovación total de dormitorio o parejas que buscan comodidad inmediata con envío gratis a todo el país.",
+      "recomendaciones": [
+        "Cada componente mantiene sus instrucciones individuales de lavado (fundas y sábanas a máquina; núcleos viscoelásticos no lavables).",
+        "Incluye envío bonificado a todo el país por superar el mínimo de $120.000."
+      ]
+    }
+  ],
+  "storeAgentConfig": {
+    "agentName": "Asesora Miss Wapas IA",
+    "welcomeMessage": "¡Hola! Soy la asesora virtual de Miss Wapas (envíos a todo el país). Puedo ayudarte a comparar densidades de almohadas, hilos de sábanas, recomendarte un combo o llevarte directo a pagar.",
+    "rules": [
+      "Responder únicamente con los datos oficiales del catálogo y políticas cargadas desde Ariel; nunca inventar precios, medidas, colores ni stock.",
+      "Responder únicamente a lo que preguntó el cliente sin mezclar temas no consultados.",
+      "Si un producto figura Sin Stock, informarlo claramente, no enviarlo al checkout y ofrecer sus alternativas en stock.",
+      "Si el usuario pide comprar un producto o combo en stock, enviarlo directo a /pago."
+    ]
+  }
 }

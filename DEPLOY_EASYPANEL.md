@@ -98,3 +98,9 @@ El espacio para originales y papelera es de 2048 MB por defecto. Se puede config
 Al subir un archivo y superar los 100 activos, el más antiguo que no sea favorito ni esté en uso pasa a papelera. Si todos están protegidos, la subida se rechaza sin borrarlos. La papelera conserva los originales durante siete días y luego se eliminan en la siguiente revisión horaria o acceso a la galería. Si se llena el espacio, se detienen las subidas sin acortar el período de recuperación. Restaurar un archivo cuando ya hay 100 activos puede enviar a papelera el más antiguo disponible.
 
 La X del área de armado solo quita el archivo del borrador. Para enviarlo a papelera, usar la acción de la Galería. El área de armado se vacía al completar correctamente un reel y los originales permanecen reutilizables. La galería y la limpieza no consumen API de OpenAI.
+
+## Sincronización con Miss Wapas
+
+- `GET /api/public/store-data`: endpoint público de solo lectura que expone únicamente `storefrontConfig`, `storeCatalog` y `storeAgentConfig` para que la tienda pública **Miss Wapas** y su Asesor IA lean precios, stock, políticas y reglas en tiempo real. No expone credenciales, costos privados ni analíticas.
+- `POST /api/store-cms`: endpoint autenticado (sesión de dueño + token CSRF), disponible en **Herramientas → 4. Tienda Web & Agente IA**, para editar el catálogo público, configuración de tienda y reglas del agente de la tienda.
+- Al publicar **Miss Wapas** en su dominio HTTPS definitivo, agregar ese origen separado por coma en la variable `STORE_ALLOWED_ORIGINS` de Ariel en EasyPanel.

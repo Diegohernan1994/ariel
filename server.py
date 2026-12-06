@@ -78,6 +78,18 @@ def load_state():
         if os.path.exists(STATE_FILE):
             with open(STATE_FILE, "r", encoding="utf-8") as f:
                 state = json.load(f)
+                # Backfill de datos públicos de tienda Miss Wapas si el volumen /data viene de una versión anterior
+                if not state.get("storeCatalog") or not state.get("storefrontConfig") or not state.get("storeAgentConfig"):
+                    seed_path = os.path.join(BASE_DIR, "seed-state.json")
+                    if os.path.exists(seed_path):
+                        try:
+                            with open(seed_path, "r", encoding="utf-8") as sf:
+                                seed_data = json.load(sf)
+                            for k in ("storefrontConfig", "storeCatalog", "storeAgentConfig"):
+                                if not state.get(k) and seed_data.get(k):
+                                    state[k] = seed_data[k]
+                        except Exception:
+                            pass
                 # Compatibilidad: los antiguos "pedidos" solo medían clics.
                 analytics = state.get("storeAnalytics", {})
                 for group in ("productStats", "adStats"):
@@ -645,6 +657,15 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 self._send_json({"error": str(error)}, 400)
             return
 
+        if path == "/api/public/store-data":
+            state = load_state()
+            self._send_json({
+                "storefrontConfig": state.get("storefrontConfig", {}),
+                "storeCatalog": state.get("storeCatalog", []),
+                "storeAgentConfig": state.get("storeAgentConfig", {})
+            })
+            return
+
         if path == "/api/state":
             state = load_state()
             biz = state.get("business", {})
@@ -672,7 +693,10 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 "uploads": list_uploaded_media(),
                 "telegramStatus": telegram_status,
                 "telegramConfigured": bool(state.get("telegramConfig", {}).get("botToken")),
-                "aiConfigured": bool(state.get("aiConfig", {}).get("apiKey"))
+                "aiConfigured": bool(state.get("aiConfig", {}).get("apiKey")),
+                "storefrontConfig": state.get("storefrontConfig", {}),
+                "storeCatalog": state.get("storeCatalog", []),
+                "storeAgentConfig": state.get("storeAgentConfig", {})
             })
             return
 
@@ -747,7 +771,7 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
 
     def _dispatch_post(self):
         path = urllib.parse.urlparse(self.path).path
-        if path in ("/api/chat", "/api/voice-order", "/api/products", "/api/config", "/api/memory/add", "/api/memory/delete", "/api/clear-chat", "/api/delete-reel"):
+        if path in ("/api/chat", "/api/voice-order", "/api/products", "/api/store-cms", "/api/config", "/api/memory/add", "/api/memory/delete", "/api/clear-chat", "/api/delete-reel"):
             with state_operation_lock:
                 return self._handle_post()
         return self._handle_post()
@@ -985,6 +1009,53 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
             save_state(state)
             enriched = [calculate_product_metrics(p, biz) for p in state.get("products", [])]
             self._send_json({"ok": True, "business": biz, "products": enriched})
+            return
+
+        if path == "/api/store-cms":
+            state = load_state()
+            if isinstance(payload.get("storefrontConfig"), dict):
+                state["storefrontConfig"] = payload["storefrontConfig"]
+            if isinstance(payload.get("storeCatalog"), list):
+                cleaned_cat = []
+                for idx, item in enumerate(payload["storeCatalog"]):
+                    if not isinstance(item, dict):
+                        continue
+                    pid = str(item.get("id") or f"prod-{idx+1}").strip()
+                    cleaned_cat.append({
+                        "id": pid,
+                        "categoria": str(item.get("categoria", "Almohadas Viscoelásticas")).strip(),
+                        "nombre": str(item.get("nombre", "Producto")).strip(),
+                        "subtitulo": str(item.get("subtitulo", "")).strip(),
+                        "densidad": str(item.get("densidad", "")).strip(),
+                        "plazas": str(item.get("plazas", "")).strip(),
+                        "precioAnterior": int(float(item.get("precioAnterior", 0) or 0)),
+                        "precio": int(float(item.get("precio", 0) or 0)),
+                        "stock": bool(item.get("stock", True)),
+                        "alternativas": [str(a).strip() for a in item.get("alternativas", []) if str(a).strip()] if isinstance(item.get("alternativas"), list) else [],
+                        "badge": str(item.get("badge", "Nuevo")).strip(),
+                        "isCombo": bool(item.get("isCombo", False)),
+                        "rating": float(item.get("rating", 4.9) or 4.9),
+                        "reviews": int(item.get("reviews", 0) or 0),
+                        "imagen": str(item.get("imagen", "/images/productos/almohada-visco-equilibrio-media.jpg")).strip(),
+                        "descripcion": str(item.get("descripcion", "")).strip(),
+                        "uso": str(item.get("uso", "")).strip(),
+                        "recomendaciones": [str(r).strip() for r in item.get("recomendaciones", []) if str(r).strip()] if isinstance(item.get("recomendaciones"), list) else []
+                    })
+                state["storeCatalog"] = cleaned_cat
+            if isinstance(payload.get("storeAgentConfig"), dict):
+                ag = payload["storeAgentConfig"]
+                state["storeAgentConfig"] = {
+                    "agentName": str(ag.get("agentName", "Asesora Miss Wapas IA")).strip(),
+                    "welcomeMessage": str(ag.get("welcomeMessage", "")).strip(),
+                    "rules": [str(r).strip() for r in ag.get("rules", []) if str(r).strip()] if isinstance(ag.get("rules"), list) else []
+                }
+            save_state(state)
+            self._send_json({
+                "ok": True,
+                "storefrontConfig": state.get("storefrontConfig", {}),
+                "storeCatalog": state.get("storeCatalog", []),
+                "storeAgentConfig": state.get("storeAgentConfig", {})
+            })
             return
 
         if path == "/api/track":

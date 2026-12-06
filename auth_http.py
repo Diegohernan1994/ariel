@@ -6,7 +6,8 @@ import secrets
 
 
 PUBLIC_ASSETS = {'/manifest.webmanifest', '/sw.js', '/pwa.js', '/offline.html',
-                 '/icons/ariel-192.png', '/icons/ariel-512.png', '/icons/ariel-maskable-512.png'}
+                 '/icons/ariel-192.png', '/icons/ariel-512.png', '/icons/ariel-maskable-512.png',
+                 '/api/public/store-data'}
 
 
 class AuthHTTPMixin:

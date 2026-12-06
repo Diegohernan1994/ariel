@@ -331,6 +331,82 @@
         </div>
       </div>
 
+      <!-- BLOQUE 4: CMS TIENDA WEB & AGENTE IA (MISS WAPAS) -->
+      <div id="store-cms-card" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
+            <i class="fa-solid fa-store text-[#A84438]"></i>
+            <span>4. Tienda Web & Agente IA (Fuente Oficial)</span>
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <span id="cms-save-badge" class="text-[10px] text-[#3B5E46] bg-[#eef6f0] px-2 py-0.5 rounded-full font-bold hidden">
+              <i class="fa-solid fa-check"></i> Sincronizado
+            </span>
+            <button type="button" onclick="addStoreCmsProduct()" class="px-2.5 py-1 rounded-lg bg-[#fafafa] hover:bg-[#e8e8e8] text-[#171717] border border-[#d4d4d4] text-[11px] font-bold">
+              + Nuevo Producto
+            </button>
+            <button type="button" id="btn-save-store-cms" onclick="saveStoreCms()" class="px-3 py-1 rounded-lg bg-[#A84438] hover:bg-[#8E352B] text-white text-[11px] font-bold flex items-center gap-1 transition shadow-sm">
+              <i class="fa-solid fa-floppy-disk"></i> <span>Guardar en Tienda + IA</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-2.5 text-[11px]">
+          <label class="block">
+            <span class="text-[#6B706C] font-semibold">Nombre Tienda</span>
+            <input id="cms-brand-name" type="text" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
+          </label>
+          <label class="block">
+            <span class="text-[#6B706C] font-semibold">Teléfono</span>
+            <input id="cms-phone" type="text" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+          </label>
+          <label class="block">
+            <span class="text-[#6B706C] font-semibold">Envío Gratis ($)</span>
+            <input id="cms-free-ship" type="number" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
+          </label>
+          <label class="block">
+            <span class="text-[#6B706C] font-semibold">% OFF Transf.</span>
+            <input id="cms-transf-pct" type="number" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
+          </label>
+        </div>
+
+        <div class="bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-2.5 space-y-2 text-[11px]">
+          <div class="font-bold text-[#2C302E] flex items-center gap-1.5">
+            <i class="fa-solid fa-robot text-[#A84438]"></i>
+            <span>Agente IA de la Tienda (Bienvenida y Reglas)</span>
+          </div>
+          <label class="block">
+            <span class="text-[#6B706C] font-semibold">Mensaje de bienvenida del chat</span>
+            <input id="cms-agent-welcome" type="text" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+          </label>
+          <label class="block">
+            <span class="text-[#6B706C] font-semibold">Reglas del Agente IA (una por línea)</span>
+            <textarea id="cms-agent-rules" rows="3" class="mt-0.5 w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <select id="cms-product-select" onchange="loadCmsProductEditor()" class="flex-1 bg-[#fafafa] border border-[#d4d4d4] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#171717]"></select>
+            <label class="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-[#d4d4d4] bg-[#fafafa] cursor-pointer">
+              <input id="cms-p-stock" type="checkbox" onchange="syncCmsProductField('stock', this.checked)" />
+              <span>Con Stock</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            <input id="cms-p-nombre" oninput="syncCmsProductField('nombre', this.value)" placeholder="Nombre del producto" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
+            <input id="cms-p-categoria" oninput="syncCmsProductField('categoria', this.value)" placeholder="Categoría" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+            <input id="cms-p-precio" type="number" oninput="syncCmsProductField('precio', Number(this.value))" placeholder="Precio Lista ($)" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs font-bold" />
+            <input id="cms-p-precio-ant" type="number" oninput="syncCmsProductField('precioAnterior', Number(this.value))" placeholder="Precio Tachado ($)" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+            <input id="cms-p-densidad" oninput="syncCmsProductField('densidad', this.value)" placeholder="Densidad / Calidad" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+            <input id="cms-p-plazas" oninput="syncCmsProductField('plazas', this.value)" placeholder="Plazas / Medidas" class="bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs" />
+          </div>
+          <textarea id="cms-p-desc" rows="2" oninput="syncCmsProductField('descripcion', this.value)" placeholder="Descripción oficial del producto" class="w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
+          <textarea id="cms-p-uso" rows="2" oninput="syncCmsProductField('uso', this.value)" placeholder="Uso recomendado" class="w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
+          <textarea id="cms-p-recs" rows="2" oninput="syncCmsProductField('recomendaciones', this.value.split('\n').filter(Boolean))" placeholder="Recomendaciones y cuidados (una por línea)" class="w-full bg-white border border-[#d4d4d4] rounded px-2 py-1 text-xs"></textarea>
+        </div>
+      </div>
+
       <!-- BLOQUE 5: MEMORIA Y APRENDIZAJE PERMANENTE DE MARCOS -->
       <div class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b border-[#e8e8e8] pb-2">
@@ -1108,6 +1184,15 @@
           renderAgentMemory(data.agentMemory);
         }
 
+        // Renderizar CMS de Tienda Web & Agente IA
+        const cmsCard = document.getElementById('store-cms-card');
+        if (cmsCard && !cmsCard.contains(document.activeElement) && !storeCmsDirty) {
+          storeCmsState.storefrontConfig = data.storefrontConfig || {};
+          storeCmsState.storeCatalog = (data.storeCatalog || []).map(p => ({ ...p }));
+          storeCmsState.storeAgentConfig = data.storeAgentConfig || {};
+          renderStoreCmsEditor();
+        }
+
       } catch (e) {
         console.error(e);
       }
@@ -1614,6 +1699,128 @@
       currentProductsList.splice(idx, 1);
       renderEditableProductsTable();
       saveProductsTable();
+    }
+
+    let storeCmsDirty = false;
+    let storeCmsState = { storefrontConfig: {}, storeCatalog: [], storeAgentConfig: {} };
+
+    function renderStoreCmsEditor() {
+      const cfg = storeCmsState.storefrontConfig || {};
+      const ag = storeCmsState.storeAgentConfig || {};
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      setVal('cms-brand-name', cfg.brandName || 'Miss Wapas');
+      setVal('cms-phone', cfg.phoneDisplay || '');
+      setVal('cms-free-ship', cfg.freeShippingThreshold ?? 120000);
+      setVal('cms-transf-pct', cfg.transferDiscountPercent ?? 15);
+      setVal('cms-agent-welcome', ag.welcomeMessage || '');
+      setVal('cms-agent-rules', Array.isArray(ag.rules) ? ag.rules.join('\n') : '');
+
+      const sel = document.getElementById('cms-product-select');
+      if (sel) {
+        const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+        sel.innerHTML = storeCmsState.storeCatalog.map((p, i) =>
+          `<option value="${i}">${p.stock ? '🟢' : '🔴 Sin stock ·'} ${p.nombre} ($${Number(p.precio || 0).toLocaleString('es-AR')})</option>`
+        ).join('');
+        if (storeCmsState.storeCatalog[prevIdx]) sel.selectedIndex = prevIdx;
+      }
+      loadCmsProductEditor();
+    }
+
+    function loadCmsProductEditor() {
+      const sel = document.getElementById('cms-product-select');
+      const idx = sel ? Number(sel.value || 0) : 0;
+      const p = storeCmsState.storeCatalog[idx];
+      if (!p) return;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      setVal('cms-p-nombre', p.nombre);
+      setVal('cms-p-categoria', p.categoria);
+      setVal('cms-p-precio', p.precio);
+      setVal('cms-p-precio-ant', p.precioAnterior);
+      setVal('cms-p-densidad', p.densidad);
+      setVal('cms-p-plazas', p.plazas);
+      setVal('cms-p-desc', p.descripcion);
+      setVal('cms-p-uso', p.uso);
+      setVal('cms-p-recs', Array.isArray(p.recomendaciones) ? p.recomendaciones.join('\n') : '');
+      const stk = document.getElementById('cms-p-stock');
+      if (stk) stk.checked = p.stock !== false;
+    }
+
+    function syncCmsProductField(field, value) {
+      storeCmsDirty = true;
+      const sel = document.getElementById('cms-product-select');
+      const idx = sel ? Number(sel.value || 0) : 0;
+      if (storeCmsState.storeCatalog[idx]) {
+        storeCmsState.storeCatalog[idx][field] = value;
+      }
+    }
+
+    function addStoreCmsProduct() {
+      storeCmsDirty = true;
+      const newProd = {
+        id: 'producto-' + Date.now(),
+        categoria: 'Almohadas Viscoelásticas',
+        nombre: 'Nuevo Producto',
+        subtitulo: 'Edición desde Ariel',
+        densidad: '',
+        plazas: '',
+        precioAnterior: 0,
+        precio: 0,
+        stock: true,
+        alternativas: [],
+        badge: 'Nuevo',
+        isCombo: false,
+        rating: 5,
+        reviews: 0,
+        imagen: '/images/productos/almohada-visco-equilibrio-media.jpg',
+        descripcion: '',
+        uso: '',
+        recomendaciones: []
+      };
+      storeCmsState.storeCatalog.push(newProd);
+      renderStoreCmsEditor();
+      const sel = document.getElementById('cms-product-select');
+      if (sel) {
+        sel.selectedIndex = storeCmsState.storeCatalog.length - 1;
+        loadCmsProductEditor();
+      }
+    }
+
+    async function saveStoreCms() {
+      const btn = document.getElementById('btn-save-store-cms');
+      const badge = document.getElementById('cms-save-badge');
+      storeCmsState.storefrontConfig = {
+        ...storeCmsState.storefrontConfig,
+        brandName: document.getElementById('cms-brand-name')?.value.trim() || 'Miss Wapas',
+        phoneDisplay: document.getElementById('cms-phone')?.value.trim() || '',
+        freeShippingThreshold: Number(document.getElementById('cms-free-ship')?.value || 120000),
+        transferDiscountPercent: Number(document.getElementById('cms-transf-pct')?.value || 15)
+      };
+      storeCmsState.storeAgentConfig = {
+        ...storeCmsState.storeAgentConfig,
+        agentName: 'Asesora ' + (storeCmsState.storefrontConfig.brandName || 'Miss Wapas') + ' IA',
+        welcomeMessage: document.getElementById('cms-agent-welcome')?.value.trim() || '',
+        rules: (document.getElementById('cms-agent-rules')?.value || '').split('\n').map(s => s.trim()).filter(Boolean)
+      };
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Guardando...</span>';
+      try {
+        const res = await fetch('/api/store-cms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(storeCmsState)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          storeCmsDirty = false;
+          if (badge) {
+            badge.classList.remove('hidden');
+            setTimeout(() => badge.classList.add('hidden'), 2500);
+          }
+        }
+      } catch (e) {
+        console.error('Error guardando CMS tienda:', e);
+      } finally {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Guardar en Tienda + IA</span>';
+      }
     }
 
     async function saveProductsTable() {
