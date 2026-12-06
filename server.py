@@ -1311,9 +1311,59 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
 
         self.send_error(404, "Not Found")
 
+def notify_store_monitor_telegram(report, previous_state):
+    state = load_state()
+    tg = state.get("telegramConfig", {})
+    token = os.environ.get("TELEGRAM_BOT_TOKEN") or tg.get("botToken", "").strip()
+    if not token:
+        return
+    env_allowed = os.environ.get("TELEGRAM_ALLOWED_CHAT_IDS", "").strip()
+    cfg_allowed = tg.get("allowedChatIds", DEFAULT_TELEGRAM_ALLOWED_CHAT_IDS)
+    allowed_ids = sorted(parse_allowed_telegram_chat_ids(env_allowed) | parse_allowed_telegram_chat_ids(cfg_allowed))
+    if not allowed_ids:
+        return
+
+    new_state = report.get("state")
+    attempts = report.get("attempts") or []
+    last = attempts[-1] if attempts else {}
+    url = last.get("url") or "https://tienda-misswapas.gdtwo.com/"
+    detail = last.get("error") or (f"HTTP {last.get('status')}" if last.get("status") else "sin respuesta")
+    trigger = report.get("trigger")
+
+    message = None
+    if new_state != "online" and (previous_state in (None, "online") or trigger == "manual"):
+        if new_state == "possible_down":
+            message = (
+                f"ALERTA: la tienda {url} no está en línea.\n"
+                f"Resultado tras {len(attempts)} intento(s): {detail}.\n"
+                "Revisá el servicio en EasyPanel."
+            )
+        elif new_state == "degraded":
+            message = (
+                f"ALERTA: la tienda {url} respondió, pero no se detectó el contenido del catálogo.\n"
+                f"Detalle: {detail}."
+            )
+        else:
+            message = f"AVISO: no se pudo verificar el estado de {url} ({detail})."
+    elif new_state == "online" and previous_state not in (None, "online"):
+        message = f"RECUPERADA: la tienda {url} volvió a estar Online con normalidad."
+
+    if not message:
+        return
+    for cid in allowed_ids:
+        try:
+            send_telegram_message(token, cid, message)
+        except Exception as err:
+            print(f"[Telegram] Error enviando alerta de tienda a {cid}: {err}", flush=True)
+
+
 from store_monitor import StoreMonitor
 access_control = AccessControl(DATA_DIR, os.environ.get("PUBLIC_PANEL_URL", ""), os.environ.get("ARIEL_LOCAL_SETUP") == "1")
-store_monitor = StoreMonitor(os.path.join(DATA_DIR, "store-monitor.sqlite3"), lambda: load_state().get("products", []))
+store_monitor = StoreMonitor(
+    os.path.join(DATA_DIR, "store-monitor.sqlite3"),
+    lambda: load_state().get("storeCatalog") or load_state().get("products", []),
+    on_result=notify_store_monitor_telegram,
+)
 
 if __name__ == "__main__":
     store_monitor.start()

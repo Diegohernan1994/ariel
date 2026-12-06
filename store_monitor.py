@@ -26,9 +26,10 @@ def classify(result):
 
 
 class StoreMonitor:
-    def __init__(self, path, products, checker=check_store, retry_seconds=10):
+    def __init__(self, path, products, checker=check_store, retry_seconds=10, on_result=None):
         self.path, self.products, self.checker = path, products, checker
         self.retry_seconds = retry_seconds
+        self.on_result = on_result
         self.lock = threading.Lock()
         self.stop = threading.Event()
         with closing(sqlite3.connect(path)) as db, db:
@@ -77,9 +78,23 @@ class StoreMonitor:
                     self.stop.wait(self.retry_seconds)
             state = classify(attempts[-1])
             report = {"state": state, "attempts": attempts, "trigger": "scheduled" if slot else "manual"}
+            previous_state = None
             with closing(sqlite3.connect(self.path)) as db, db:
+                prev_row = db.execute(
+                    "SELECT result FROM checks WHERE finished IS NOT NULL ORDER BY finished DESC LIMIT 1"
+                ).fetchone()
+                if prev_row and prev_row[0]:
+                    try:
+                        previous_state = json.loads(prev_row[0]).get("state")
+                    except Exception:
+                        previous_state = None
                 db.execute("UPDATE checks SET finished=?, result=? WHERE id=?",
                            (datetime.now(CORDOBA_TZ).isoformat(), json.dumps(report), key))
+            if self.on_result:
+                try:
+                    self.on_result(report, previous_state)
+                except Exception as cb_err:
+                    print("Monitor callback: " + type(cb_err).__name__, flush=True)
             return True
         finally:
             self.lock.release()
