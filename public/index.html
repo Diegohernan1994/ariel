@@ -90,7 +90,14 @@
   <nav id="app-navigation" role="tablist" aria-orientation="vertical" aria-label="Secciones del panel" class="flex gap-2 px-4 py-2 bg-white border-b border-[#e5e5e5] shrink-0">
     <div class="sidebar-brand"><span>Panel</span><button id="navigation-close" type="button" aria-label="Cerrar menú" hidden>×</button></div>
     <button id="panel-tab-chat" role="tab" aria-selected="true" aria-controls="panel-chat" onclick="showPanelTab('chat')" class="px-4 py-2 rounded-full text-sm font-semibold bg-black text-white"><i class="fa-solid fa-comment" aria-hidden="true"></i><span>Chat</span></button>
-    <button id="panel-tab-tools" role="tab" aria-selected="false" aria-controls="panel-tools" tabindex="-1" onclick="showPanelTab('tools')" class="px-4 py-2 rounded-full text-sm font-semibold bg-[#f4f4f4] text-black"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Herramientas</span></button>
+    <button id="panel-tab-tools" role="tab" aria-selected="false" aria-controls="panel-tools" aria-expanded="false" tabindex="-1" onclick="toggleToolsMenu()" class="px-4 py-2 rounded-full text-sm font-semibold bg-[#f4f4f4] text-black flex items-center justify-between"><span class="inline-flex items-center gap-2"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Herramientas</span></span><i id="tools-submenu-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform" aria-hidden="true"></i></button>
+    <div id="tools-submenu" hidden class="flex flex-col gap-1 pl-3 pr-1 py-1 border-l-2 border-[#e5e5e5] ml-3">
+      <button type="button" data-tool-btn="clips" onclick="openToolSection('clips')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-film text-[11px]" aria-hidden="true"></i><span>Armar Reel</span></button>
+      <button type="button" data-tool-btn="reels" onclick="openToolSection('reels')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-clapperboard text-[11px]" aria-hidden="true"></i><span>Reels Listos</span></button>
+      <button type="button" data-tool-btn="store-cms" onclick="openToolSection('store-cms')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-store text-[11px]" aria-hidden="true"></i><span>Tienda &amp; Agente IA</span></button>
+      <button type="button" data-tool-btn="memory" onclick="openToolSection('memory')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-brain text-[11px]" aria-hidden="true"></i><span>Memoria del Negocio</span></button>
+      <button type="button" data-tool-btn="telegram" onclick="openToolSection('telegram')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-brands fa-telegram text-[11px]" aria-hidden="true"></i><span>Telegram con Voz</span></button>
+    </div>
     <button id="panel-tab-gallery" role="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1" onclick="showPanelTab('gallery')" class="px-4 py-2 text-sm font-semibold bg-[#f4f4f4] text-black"><i class="fa-solid fa-images" aria-hidden="true"></i><span>Galería</span></button>
     <button id="panel-tab-analytics" role="tab" aria-selected="false" aria-controls="panel-analytics" tabindex="-1" onclick="showPanelTab('analytics')" class="px-4 py-2 rounded-full text-sm font-semibold bg-[#f4f4f4] text-black"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Analíticas</span></button>
     <button id="panel-tab-status" role="tab" aria-selected="false" aria-controls="panel-status" tabindex="-1" onclick="showPanelTab('status')" class="px-4 py-2 rounded-full text-sm font-semibold bg-[#f4f4f4] text-black"><i class="fa-solid fa-signal" aria-hidden="true"></i><span>Estado de tienda</span></button>
@@ -227,7 +234,7 @@
     <aside id="panel-tools" role="tabpanel" aria-labelledby="panel-tab-tools" hidden class="w-full min-h-0 flex flex-col bg-[#fafafa] h-full overflow-y-auto p-4 space-y-4">
 
       <!-- BLOQUE 1: SUBIR CLIPS CORTOS O FOTOS REALES DEL CELULAR DE MARCOS -->
-      <div class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm">
+      <div id="tool-card-clips" data-tool-section="clips" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-mobile-screen-button text-[#171717]"></i>
@@ -259,7 +266,7 @@
       </div>
 
       <!-- BLOQUE 2: REELS TERMINADOS DE MARCOS -->
-      <div class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm">
+      <div id="tool-card-reels" data-tool-section="reels" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-clapperboard text-[#171717]"></i>
@@ -332,7 +339,7 @@
       </div>
 
       <!-- BLOQUE 4: CMS TIENDA WEB & AGENTE IA (MISS WAPAS) -->
-      <div id="store-cms-card" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
+      <div id="store-cms-card" data-tool-section="store-cms" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-store text-[#A84438]"></i>
@@ -408,7 +415,7 @@
       </div>
 
       <!-- BLOQUE 5: MEMORIA Y APRENDIZAJE PERMANENTE DE MARCOS -->
-      <div class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
+      <div id="tool-card-memory" data-tool-section="memory" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b border-[#e8e8e8] pb-2">
           <h2 class="font-bold text-xs sm:text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-brain text-[#171717]"></i>
@@ -431,7 +438,7 @@
       </div>
 
       <!-- BLOQUE 6: USARLO DESDE EL CELULAR POR TELEGRAM CON VOZ -->
-      <div class="bg-[#f3f3f3] border border-[#C9D9E6] rounded-2xl p-4 space-y-2">
+      <div id="tool-card-telegram" data-tool-section="telegram" hidden class="bg-[#f3f3f3] border border-[#C9D9E6] rounded-2xl p-4 space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-xs sm:text-sm text-[#2D4A60] flex items-center gap-2">
             <i class="fa-brands fa-telegram text-base text-black"></i>
@@ -723,6 +730,47 @@
   </div>
 
   <script>
+    let activeToolSection = 'clips';
+
+    function setToolsSubmenuOpen(isOpen) {
+      const sub = document.getElementById('tools-submenu');
+      const btn = document.getElementById('panel-tab-tools');
+      const chev = document.getElementById('tools-submenu-chevron');
+      if (sub) sub.hidden = !isOpen;
+      if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+      if (chev) chev.style.transform = isOpen ? 'rotate(180deg)' : '';
+    }
+
+    function toggleToolsMenu() {
+      const sub = document.getElementById('tools-submenu');
+      const willOpen = sub ? sub.hidden : true;
+      setToolsSubmenuOpen(willOpen);
+      if (willOpen && document.getElementById('panel-tools').hidden) {
+        const isDesktop = !window.matchMedia('(max-width:900px)').matches;
+        if (isDesktop) {
+          openToolSection(activeToolSection, true);
+        }
+      }
+    }
+
+    function openToolSection(sectionName, dispatchNav = true) {
+      activeToolSection = sectionName || 'clips';
+      setToolsSubmenuOpen(true);
+      document.querySelectorAll('#panel-tools [data-tool-section]').forEach(el => {
+        el.hidden = el.getAttribute('data-tool-section') !== activeToolSection;
+      });
+      document.querySelectorAll('#tools-submenu [data-tool-btn]').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tool-btn') === activeToolSection;
+        btn.classList.toggle('bg-[#171717]', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('font-bold', isCurrent);
+        btn.classList.toggle('text-[#444]', !isCurrent);
+      });
+      if (dispatchNav) {
+        showPanelTab('tools');
+      }
+    }
+
     function showPanelTab(name) {
       for (const tab of ['chat', 'tools', 'gallery', 'analytics', 'status']) {
         const active = name === tab;
@@ -734,6 +782,19 @@
         button.classList.toggle('text-white', active);
         button.classList.toggle('bg-[#f4f4f4]', !active);
         button.classList.toggle('text-black', !active);
+      }
+      if (name === 'tools') {
+        setToolsSubmenuOpen(true);
+        document.querySelectorAll('#panel-tools [data-tool-section]').forEach(el => {
+          el.hidden = el.getAttribute('data-tool-section') !== activeToolSection;
+        });
+        document.querySelectorAll('#tools-submenu [data-tool-btn]').forEach(btn => {
+          const isCurrent = btn.getAttribute('data-tool-btn') === activeToolSection;
+          btn.classList.toggle('bg-[#171717]', isCurrent);
+          btn.classList.toggle('text-white', isCurrent);
+          btn.classList.toggle('font-bold', isCurrent);
+          btn.classList.toggle('text-[#444]', !isCurrent);
+        });
       }
       window.dispatchEvent(new CustomEvent('ariel:section'));
     }
