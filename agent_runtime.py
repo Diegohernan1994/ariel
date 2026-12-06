@@ -134,7 +134,12 @@ def run_tool(name, args, api, selected_files):
             "storefrontConfig": state.get("storefrontConfig", {}),
             "storeCatalog": state.get("storeCatalog", []),
             "storeAgentConfig": state.get("storeAgentConfig", {}),
-            "learnedRules": state.get("agentMemory", {}).get("learnedRules", [])
+            "learnedRules": state.get("agentMemory", {}).get("learnedRules", []),
+            "documents": [
+                {"id": d.get("id"), "title": d.get("title"), "filename": d.get("filename"),
+                 "updatedAt": d.get("updatedAt"), "content": str(d.get("content", ""))[:4000]}
+                for d in state.get("agentMemory", {}).get("documents", [])[:10]
+            ]
         }
     if name == "update_store_product":
         catalog = state.setdefault("storeCatalog", [])

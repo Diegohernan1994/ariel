@@ -1,3 +1,4 @@
 Pillow==12.1.1
 SpeechRecognition==3.17.0
 edge-tts==7.3.1
+pypdf==5.4.0

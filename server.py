@@ -73,6 +73,50 @@ state_lock = threading.Lock()
 state_operation_lock = threading.RLock()
 telegram_status = {"running": False, "botUsername": None, "lastError": None}
 
+import io
+import zipfile
+import xml.etree.ElementTree as ET
+
+def extract_document_text(filename, raw_bytes):
+    if len(raw_bytes) > 5 * 1024 * 1024:
+        raise ValueError("El documento supera el máximo permitido de 5 MB.")
+    ext = os.path.splitext(str(filename or "").lower())[1]
+    if ext in (".txt", ".md", ".csv", ".json"):
+        try:
+            text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw_bytes.decode("latin-1", errors="replace")
+    elif ext == ".docx":
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+                xml_bytes = zf.read("word/document.xml")
+            root = ET.fromstring(xml_bytes)
+            paragraphs = []
+            for p in root.iter():
+                if p.tag.endswith("}p"):
+                    chunks = [t.text for t in p.iter() if t.tag.endswith("}t") and t.text]
+                    if chunks:
+                        paragraphs.append("".join(chunks))
+            text = "\n".join(paragraphs)
+        except Exception:
+            raise ValueError("No se pudo leer el archivo .docx. Verificá que no esté dañado.")
+    elif ext == ".pdf":
+        try:
+            from pypdf import PdfReader
+            reader = PdfReader(io.BytesIO(raw_bytes))
+            pages = [(page.extract_text() or "").strip() for page in reader.pages[:40]]
+            text = "\n\n".join(p for p in pages if p)
+        except ImportError:
+            raise ValueError("El lector de PDF (pypdf) no está instalado en este entorno; subilo en .txt, .md o .docx.")
+        except Exception:
+            raise ValueError("No se pudo extraer texto del PDF (puede estar escaneado como imagen o protegido).")
+    else:
+        raise ValueError("Formato no soportado. Usá .txt, .md, .csv, .json, .docx o .pdf.")
+    text = text.strip()
+    if not text:
+        raise ValueError("El documento no contiene texto legible.")
+    return text[:40000]
+
 def load_state():
     with state_lock:
         if os.path.exists(STATE_FILE):
@@ -771,7 +815,7 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
 
     def _dispatch_post(self):
         path = urllib.parse.urlparse(self.path).path
-        if path in ("/api/chat", "/api/voice-order", "/api/products", "/api/store-cms", "/api/config", "/api/memory/add", "/api/memory/delete", "/api/clear-chat", "/api/delete-reel"):
+        if path in ("/api/chat", "/api/voice-order", "/api/products", "/api/store-cms", "/api/config", "/api/memory/add", "/api/memory/update", "/api/memory/delete", "/api/memory/doc/save", "/api/memory/doc/upload", "/api/memory/doc/delete", "/api/clear-chat", "/api/delete-reel"):
             with state_operation_lock:
                 return self._handle_post()
         return self._handle_post()
@@ -978,11 +1022,106 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
             self._send_json({"ok": True, "agentMemory": mem})
             return
 
+        if path == "/api/memory/update":
+            rule_id = str(payload.get("id", "")).strip()
+            rule_text = str(payload.get("text", "")).strip()
+            if not rule_id or not rule_text:
+                self._send_json({"error": "ID y texto requeridos"}, 400)
+                return
+            state = load_state()
+            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": [], "documents": []})
+            updated = False
+            for r in mem.get("learnedRules", []):
+                if r.get("id") == rule_id:
+                    r["text"] = rule_text[:2000]
+                    r["date"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+                    updated = True
+                    break
+            if not updated:
+                self._send_json({"error": "Regla no encontrada"}, 404)
+                return
+            save_state(state)
+            self._send_json({"ok": True, "agentMemory": mem})
+            return
+
         if path == "/api/memory/delete":
             rule_id = payload.get("id", "").strip()
             state = load_state()
-            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": []})
+            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": [], "documents": []})
             mem["learnedRules"] = [r for r in mem.get("learnedRules", []) if r.get("id") != rule_id]
+            save_state(state)
+            self._send_json({"ok": True, "agentMemory": mem})
+            return
+
+        if path == "/api/memory/doc/save":
+            title = str(payload.get("title", "")).strip()[:160]
+            content = str(payload.get("content", "")).strip()[:40000]
+            doc_id = str(payload.get("id", "")).strip()
+            filename = str(payload.get("filename", "")).strip()[:160]
+            if not title or not content:
+                self._send_json({"error": "Título y contenido son obligatorios"}, 400)
+                return
+            state = load_state()
+            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": [], "documents": []})
+            docs = mem.setdefault("documents", [])
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+            found = next((d for d in docs if doc_id and d.get("id") == doc_id), None)
+            if found:
+                found["title"] = title
+                found["content"] = content
+                if filename:
+                    found["filename"] = filename
+                found["updatedAt"] = now_str
+            else:
+                docs.insert(0, {
+                    "id": f"doc-{int(time.time()*1000)}",
+                    "title": title,
+                    "filename": filename or f"{title[:40]}.txt",
+                    "content": content,
+                    "updatedAt": now_str
+                })
+            save_state(state)
+            self._send_json({"ok": True, "agentMemory": mem})
+            return
+
+        if path == "/api/memory/doc/upload":
+            filename = os.path.basename(str(payload.get("filename", "")).strip())
+            b64 = str(payload.get("dataBase64", "")).strip()
+            if not filename or not b64:
+                self._send_json({"error": "Archivo requerido"}, 400)
+                return
+            try:
+                if "," in b64:
+                    b64 = b64.split(",", 1)[1]
+                raw_bytes = base64.b64decode(b64)
+                text = extract_document_text(filename, raw_bytes)
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
+                return
+            except Exception:
+                self._send_json({"error": "No se pudo decodificar el archivo subido"}, 400)
+                return
+            state = load_state()
+            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": [], "documents": []})
+            docs = mem.setdefault("documents", [])
+            title = os.path.splitext(filename)[0].replace("_", " ").replace("-", " ").strip() or filename
+            new_doc = {
+                "id": f"doc-{int(time.time()*1000)}",
+                "title": title[:160],
+                "filename": filename[:160],
+                "content": text,
+                "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M")
+            }
+            docs.insert(0, new_doc)
+            save_state(state)
+            self._send_json({"ok": True, "document": new_doc, "agentMemory": mem})
+            return
+
+        if path == "/api/memory/doc/delete":
+            doc_id = str(payload.get("id", "")).strip()
+            state = load_state()
+            mem = state.setdefault("agentMemory", {"learnedRules": [], "campaignHistory": [], "documents": []})
+            mem["documents"] = [d for d in mem.get("documents", []) if d.get("id") != doc_id]
             save_state(state)
             self._send_json({"ok": True, "agentMemory": mem})
             return

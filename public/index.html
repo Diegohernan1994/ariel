@@ -473,26 +473,81 @@
         </div>
       </div>
 
-      <!-- BLOQUE 5: MEMORIA Y APRENDIZAJE PERMANENTE DE MARCOS -->
-      <div id="tool-card-memory" data-tool-section="memory" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between border-b border-[#e8e8e8] pb-2">
-          <h2 class="font-bold text-xs sm:text-sm text-[#2C302E] flex items-center gap-2">
-            <i class="fa-solid fa-brain text-[#171717]"></i>
-            <span>Memoria Aprendida de tu Negocio (Persistente)</span>
-          </h2>
-          <span id="memory-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#f2f2f2] text-[#2F4B38] font-bold">0 reglas</span>
+      <!-- BLOQUE 5: MEMORIA Y DOCUMENTOS DEL NEGOCIO -->
+      <div id="tool-card-memory" data-tool-section="memory" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-5 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ececec] pb-3">
+          <div>
+            <h2 class="font-bold text-base text-[#171717] flex items-center gap-2">
+              <i class="fa-solid fa-brain text-[#171717]" aria-hidden="true"></i>
+              <span>Memoria y Documentos del Negocio</span>
+            </h2>
+            <p class="text-xs text-[#6B706C] mt-0.5">Cargá reglas rápidas o documentos (PDF, Word .docx, TXT, MD, CSV, JSON). Podés editarlos o eliminarlos en cualquier momento.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="memory-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-[#f4f4f4] text-[#171717] font-semibold">0 reglas</span>
+            <span id="memory-docs-badge" class="text-xs px-2.5 py-1 rounded-full bg-[#f4f4f4] text-[#171717] font-semibold">0 documentos</span>
+          </div>
         </div>
-        <p class="text-[11px] text-[#6B706C] leading-relaxed">
-          Todo lo que le enseñes acá o en el chat diciendo <b>"Acordate que..."</b> queda guardado para siempre y lo usa al responderte o armar campañas.
-        </p>
-        <div class="flex gap-1.5">
-          <input id="inp-new-memory" type="text" placeholder="Ej: Acordate que los sábados repartimos en Villa Allende..." class="flex-1 bg-[#fafafa] text-[#2C302E] text-xs px-3 py-2 rounded-lg border border-[#CFC8BC] focus:outline-none focus:border-[#171717]" onkeydown="if(event.key==='Enter'){event.preventDefault();addMemoryRule();}" />
-          <button type="button" onclick="addMemoryRule()" class="px-3 py-2 rounded-lg bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold shrink-0 transition">
-            + Enseñar
-          </button>
+
+        <!-- Sección 1: Reglas rápidas -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[#555]">Reglas rápidas</h3>
+          <div class="flex gap-2">
+            <input id="inp-new-memory" type="text" placeholder="Ej: Los pedidos abonados antes de las 14 hs se despachan el mismo día..." class="flex-1 bg-[#fafafa] text-[#171717] text-xs px-3 py-2 rounded-lg border border-[#d4d4d4] focus:outline-none focus:border-[#171717]" onkeydown="if(event.key==='Enter'){event.preventDefault();addMemoryRule();}" />
+            <button type="button" onclick="addMemoryRule()" class="px-4 py-2 rounded-lg bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold shrink-0 transition">
+              Agregar regla
+            </button>
+          </div>
+          <div id="memory-rules-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <!-- Renderizado dinámico de reglas aprendidas -->
+          </div>
         </div>
-        <div id="memory-rules-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-          <!-- Renderizado dinámico de reglas aprendidas -->
+
+        <!-- Sección 2: Documentos subidos / manuales -->
+        <div class="space-y-3 pt-4 border-t border-[#ececec]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wide text-[#555]">Documentos cargados</h3>
+              <p class="text-[11px] text-[#6B706C]">Formatos admitidos: PDF, DOCX, TXT, MD, CSV y JSON (máx. 5 MB).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="memory-doc-file" type="file" accept=".txt,.md,.csv,.json,.docx,.pdf" class="hidden" onchange="uploadMemoryDocFile(this)" />
+              <button type="button" onclick="document.getElementById('memory-doc-file').click()" class="px-3.5 py-2 rounded-lg bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                <span>Subir documento</span>
+              </button>
+              <button type="button" onclick="openMemoryDocEditor(null)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-[#f4f4f4] text-[#171717] border border-[#d4d4d4] text-xs font-semibold transition">
+                + Nuevo documento manual
+              </button>
+            </div>
+          </div>
+
+          <p id="memory-doc-status" role="status" class="text-xs text-[#2F4B38] hidden"></p>
+
+          <div id="memory-docs-list" class="space-y-2">
+            <!-- Renderizado dinámico de documentos -->
+          </div>
+
+          <!-- Editor de documento (crear / modificar) -->
+          <div id="memory-doc-editor" hidden class="bg-[#fafafa] border border-[#d4d4d4] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="memory-doc-editor-heading" class="text-xs font-bold text-[#171717]">Editar documento</span>
+              <button type="button" onclick="closeMemoryDocEditor()" class="text-xs text-[#666] hover:text-black font-semibold">Cerrar</button>
+            </div>
+            <input type="hidden" id="memory-doc-id" />
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Título del documento</span>
+              <input id="memory-doc-title" type="text" placeholder="Ej: Lista de precios mayorista 2026" class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs font-semibold text-[#171717] focus:outline-none focus:border-[#171717]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-semibold text-[#2C302E] mb-1">Contenido del documento</span>
+              <textarea id="memory-doc-content" rows="7" placeholder="Pegá o editá aquí el contenido del documento..." class="w-full bg-white border border-[#d4d4d4] rounded-lg px-3 py-2 text-xs text-[#171717] leading-relaxed focus:outline-none focus:border-[#171717]"></textarea>
+            </label>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeMemoryDocEditor()" class="px-3.5 py-2 rounded-lg bg-white border border-[#d4d4d4] text-xs font-semibold text-[#444]">Cancelar</button>
+              <button type="button" onclick="saveMemoryDocEditor()" class="px-4 py-2 rounded-lg bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">Guardar documento</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1316,28 +1371,69 @@
       }
     }
 
+    let currentMemoryDocs = [];
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function renderAgentMemory(mem) {
       const rules = mem.learnedRules || [];
+      const docs = mem.documents || [];
+      currentMemoryDocs = docs.map(d => ({ ...d }));
+
       const badge = document.getElementById('memory-count-badge');
-      if (badge) badge.textContent = `${rules.length} reglas`;
+      if (badge) badge.textContent = `${rules.length} ${rules.length === 1 ? 'regla' : 'reglas'}`;
+      const docBadge = document.getElementById('memory-docs-badge');
+      if (docBadge) docBadge.textContent = `${docs.length} ${docs.length === 1 ? 'documento' : 'documentos'}`;
+
       const listEl = document.getElementById('memory-rules-list');
-      if (!listEl) return;
-      if (rules.length === 0) {
-        listEl.innerHTML = `<div class="text-[11px] text-[#6B706C] py-2 text-center">Sin reglas aprendidas todavía.</div>`;
-        return;
+      if (listEl) {
+        if (rules.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-[#6B706C] py-3 text-center bg-[#fafafa] rounded-lg border border-[#ececec]">Sin reglas cargadas todavía.</div>`;
+        } else {
+          listEl.innerHTML = rules.map(r => {
+            const safeText = escapeHtml(r.text || '');
+            return `
+              <div class="flex items-start justify-between gap-2 bg-[#fafafa] border border-[#e5e5e5] rounded-lg px-3 py-2 text-xs">
+                <div class="min-w-0 flex-1">
+                  <span class="text-[#171717] font-medium">${safeText}</span>
+                  <span class="block text-[10px] text-[#6B706C] mt-0.5">${escapeHtml(r.date || '')}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="editMemoryRule('${r.id}')" class="px-2 py-1 rounded border border-[#d4d4d4] bg-white hover:bg-[#f0f0f0] text-[11px] font-semibold text-[#171717]">Editar</button>
+                  <button type="button" onclick="deleteMemoryRule('${r.id}')" class="px-2 py-1 rounded border border-[#e0c2be] bg-[#faf2f1] hover:bg-[#f2dedb] text-[11px] font-semibold text-[#8C3B32]">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
-      listEl.innerHTML = rules.map(r => `
-        <div class="flex items-start justify-between gap-2 bg-[#fafafa] border border-[#e5e5e5] rounded-lg px-2.5 py-1.5 text-[11px]">
-          <div class="min-w-0">
-            <span class="font-semibold text-[#2F4B38]">•</span>
-            <span class="text-[#2C302E] font-medium">${r.text}</span>
-            <span class="text-[9px] text-[#6B706C] ml-1">(${r.category || 'Memoria'})</span>
-          </div>
-          <button type="button" onclick="deleteMemoryRule('${r.id}')" title="Olvidar esta regla" class="text-[#8C534B] hover:text-[#6E362F] shrink-0 px-1">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      `).join('');
+
+      const docsEl = document.getElementById('memory-docs-list');
+      if (docsEl) {
+        if (docs.length === 0) {
+          docsEl.innerHTML = `<div class="text-xs text-[#6B706C] py-3 text-center bg-[#fafafa] rounded-lg border border-[#ececec]">Todavía no subiste documentos del negocio.</div>`;
+        } else {
+          docsEl.innerHTML = docs.map(d => `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#fafafa] border border-[#e5e5e5] rounded-lg px-3 py-2.5 text-xs">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-[#171717] truncate">${escapeHtml(d.title || 'Sin título')}</div>
+                <div class="text-[11px] text-[#6B706C] truncate">${escapeHtml(d.filename || '')} · ${String(d.content || '').length} caracteres · Actualizado: ${escapeHtml(d.updatedAt || '')}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openMemoryDocEditor('${d.id}')" class="px-2.5 py-1 rounded border border-[#d4d4d4] bg-white hover:bg-[#f0f0f0] text-[11px] font-semibold text-[#171717]">Editar</button>
+                <button type="button" onclick="deleteMemoryDoc('${d.id}')" class="px-2.5 py-1 rounded border border-[#e0c2be] bg-[#faf2f1] hover:bg-[#f2dedb] text-[11px] font-semibold text-[#8C3B32]">Eliminar</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
     }
 
     async function addMemoryRule() {
@@ -1353,12 +1449,130 @@
       await loadState(false);
     }
 
+    async function editMemoryRule(id) {
+      const resState = await fetch('/api/state', { cache: 'no-store' });
+      const data = await resState.json();
+      const rule = (data.agentMemory?.learnedRules || []).find(r => r.id === id);
+      if (!rule) return;
+      const updated = window.prompt('Editar regla:', rule.text);
+      if (updated === null || !updated.trim()) return;
+      await fetch('/api/memory/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, text: updated.trim() })
+      });
+      await loadState(false);
+    }
+
     async function deleteMemoryRule(id) {
       await fetch('/api/memory/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id })
       });
+      await loadState(false);
+    }
+
+    function showMemoryDocStatus(msg, isError = false) {
+      const el = document.getElementById('memory-doc-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError ? 'text-xs text-[#8C3B32] font-semibold' : 'text-xs text-[#2F4B38] font-semibold';
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    function openMemoryDocEditor(docId) {
+      const editor = document.getElementById('memory-doc-editor');
+      const heading = document.getElementById('memory-doc-editor-heading');
+      const idEl = document.getElementById('memory-doc-id');
+      const titleEl = document.getElementById('memory-doc-title');
+      const contentEl = document.getElementById('memory-doc-content');
+      if (docId) {
+        const doc = currentMemoryDocs.find(d => d.id === docId);
+        if (!doc) return;
+        heading.textContent = 'Editar documento';
+        idEl.value = doc.id;
+        titleEl.value = doc.title || '';
+        contentEl.value = doc.content || '';
+      } else {
+        heading.textContent = 'Nuevo documento manual';
+        idEl.value = '';
+        titleEl.value = '';
+        contentEl.value = '';
+      }
+      editor.hidden = false;
+      titleEl.focus();
+    }
+
+    function closeMemoryDocEditor() {
+      const editor = document.getElementById('memory-doc-editor');
+      if (editor) editor.hidden = true;
+    }
+
+    async function saveMemoryDocEditor() {
+      const id = document.getElementById('memory-doc-id').value.trim();
+      const title = document.getElementById('memory-doc-title').value.trim();
+      const content = document.getElementById('memory-doc-content').value.trim();
+      if (!title || !content) {
+        showMemoryDocStatus('Completá el título y el contenido del documento.', true);
+        return;
+      }
+      const res = await fetch('/api/memory/doc/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, title, content })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showMemoryDocStatus(data.error || 'No se pudo guardar el documento.', true);
+        return;
+      }
+      closeMemoryDocEditor();
+      showMemoryDocStatus('Documento guardado correctamente.');
+      await loadState(false);
+    }
+
+    async function uploadMemoryDocFile(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      inputEl.value = '';
+      if (file.size > 5 * 1024 * 1024) {
+        showMemoryDocStatus('El archivo supera el máximo permitido de 5 MB.', true);
+        return;
+      }
+      showMemoryDocStatus('Procesando documento...');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch('/api/memory/doc/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, dataBase64: reader.result })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showMemoryDocStatus(data.error || 'No se pudo procesar el documento.', true);
+            return;
+          }
+          showMemoryDocStatus(`Documento "${data.document.title}" cargado correctamente.`);
+          await loadState(false);
+        } catch (err) {
+          showMemoryDocStatus('Error de conexión al subir el documento.', true);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function deleteMemoryDoc(id) {
+      if (!window.confirm('¿Seguro que querés eliminar este documento de la memoria?')) return;
+      await fetch('/api/memory/doc/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      closeMemoryDocEditor();
+      showMemoryDocStatus('Documento eliminado.');
       await loadState(false);
     }
 
