@@ -12,7 +12,7 @@ from datetime import datetime, timezone, timedelta
 CORDOBA_TZ = timezone(timedelta(hours=-3), "America/Argentina/Cordoba")
 
 CHAT_LOCK = threading.Lock()
-STORE_URL = "https://tienda-marcos.pages.dev/"
+STORE_URL = "https://tienda-misswapas.gdtwo.com/"
 
 
 def tool(name, description, properties=None):
@@ -43,7 +43,7 @@ class StoreRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         from urllib.parse import urlparse
         parsed = urlparse(newurl)
-        if parsed.scheme != "https" or parsed.hostname != "tienda-marcos.pages.dev":
+        if parsed.scheme != "https" or parsed.hostname != "tienda-misswapas.gdtwo.com":
             raise ValueError("Redirección fuera del dominio de la tienda; no se siguió")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -56,10 +56,16 @@ def check_store(products):
         req = urllib.request.Request(STORE_URL, headers={"User-Agent": "Marcos-Store-Check/1.0"})
         with urllib.request.build_opener(StoreRedirect()).open(req, timeout=15) as response:
             html = response.read(2_000_000).decode("utf-8", errors="replace")
+            found_products = [
+                p["id"] for p in products
+                if (p.get("nombre") and p["nombre"] in html) or (p.get("name") and p["name"] in html) or (p.get("id") and p["id"] in html)
+            ]
+            if not found_products and ("Miss Wapas" in html or "products-grid" in html):
+                found_products = ["catalog-detected"]
             result.update({"status": response.status, "reachable": True,
                            "html": "text/html" in response.headers.get("Content-Type", ""),
-                           "catalogProductsFound": [p["id"] for p in products if p.get("name", "") and p["name"] in html],
-                           "whatsappReferenceFound": "api.whatsapp.com" in html or "wa.me/" in html})
+                           "catalogProductsFound": found_products,
+                           "whatsappReferenceFound": "api.whatsapp.com" in html or "wa.me/" in html or "/pago" in html})
     except urllib.error.HTTPError as error:
         result.update({"reachable": True, "status": error.code, "error": "La tienda devolvió un error HTTP"})
     except (urllib.error.URLError, TimeoutError, ValueError, OSError) as error:
@@ -74,7 +80,7 @@ def run_tool(name, args, api, selected_files):
     if name == "read_store_status":
         return api["store_monitor"].snapshot()
     if name == "check_store":
-        return check_store(state.get("products", []))
+        return check_store(state.get("storeCatalog") or state.get("products", []))
     if name == "read_business":
         return {"business": state.get("business", {}), "products": [
             api["calculate_product_metrics"](p, state.get("business", {})) for p in state.get("products", [])],

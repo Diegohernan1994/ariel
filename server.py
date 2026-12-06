@@ -541,7 +541,7 @@ class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
         self.access = access_control
         self.data_dir = DATA_DIR
         self.public_dir = PUBLIC_DIR
-        self.store_origins = set(os.environ.get("STORE_ALLOWED_ORIGINS", "https://tienda-marcos.pages.dev").split(","))
+        self.store_origins = set(os.environ.get("STORE_ALLOWED_ORIGINS", "https://tienda-misswapas.gdtwo.com,https://tienda-marcos.pages.dev").split(","))
         if access_control.local_setup:
             self.store_origins.update({"http://localhost:4321", "http://127.0.0.1:4321"})
         super().__init__(*args, **kwargs)
