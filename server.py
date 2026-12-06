@@ -413,9 +413,11 @@ def execute_agent_instruction(user_text, source="panel", selected_files=None, ge
 
 def send_telegram_message(token, chat_id, text):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    data = urllib.parse.urlencode({"chat_id": chat_id, "text": text}).encode("utf-8")
+    safe_text = str(text or "").strip()[:4000] or "(Sin contenido)"
+    data = urllib.parse.urlencode({"chat_id": chat_id, "text": safe_text}).encode("utf-8")
     req = urllib.request.Request(url, data=data)
-    urllib.request.urlopen(req, timeout=15)
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        resp.read()
 
 def send_telegram_voice(token, chat_id, ogg_path, caption=""):
     """Envía una Nota de Voz nativa (con ondas de audio) al chat de Telegram usando sendVoice."""
@@ -507,6 +509,10 @@ def telegram_polling_loop():
                         telegram_status["running"] = True
                         telegram_status["botUsername"] = me_data["result"].get("username")
                         telegram_status["lastError"] = None
+                        print(f"[Telegram] Bot conectado: @{telegram_status['botUsername']}", flush=True)
+                    else:
+                        telegram_status["lastError"] = str(me_data)
+                        print(f"[Telegram] getMe fallo: {me_data}", flush=True)
 
             poll_url = f"https://api.telegram.org/bot{token}/getUpdates?offset={last_update_id + 1}&timeout=15"
             with urllib.request.urlopen(poll_url, timeout=20) as r:
@@ -593,20 +599,31 @@ def telegram_polling_loop():
                             )
                             continue
 
-                        res = execute_agent_instruction(user_text, source="telegram", generate_voice=True)
-                        clean_reply = res["reply"].replace("**", "").replace("*", "")
-                        send_telegram_message(token, chat_id, clean_reply)
+                        try:
+                            res = execute_agent_instruction(user_text, source="telegram", generate_voice=True)
+                            clean_reply = res["reply"].replace("**", "").replace("*", "")
+                            send_telegram_message(token, chat_id, clean_reply)
 
-                        if res.get("voiceOggPath") and os.path.exists(res["voiceOggPath"]):
-                            send_telegram_voice(token, chat_id, res["voiceOggPath"], caption="Respuesta en voz del Agente")
+                            if res.get("voiceOggPath") and os.path.exists(res["voiceOggPath"]):
+                                try:
+                                    send_telegram_voice(token, chat_id, res["voiceOggPath"], caption="Respuesta en voz del Agente")
+                                except Exception as voice_err:
+                                    print(f"[Telegram] Error enviando audio: {voice_err}", flush=True)
 
-                        if res.get("reel"):
-                            video_full = os.path.join(REELS_DIR, res["reel"])
-                            if os.path.exists(video_full):
-                                send_telegram_video(token, chat_id, video_full, caption=f"Reel {res['reel']} (100% producto real, sin voz)")
+                            if res.get("reel"):
+                                video_full = os.path.join(REELS_DIR, res["reel"])
+                                if os.path.exists(video_full):
+                                    send_telegram_video(token, chat_id, video_full, caption=f"Reel {res['reel']} (100% producto real, sin voz)")
+                        except Exception as msg_err:
+                            print(f"[Telegram] Error procesando mensaje: {msg_err}", flush=True)
+                            try:
+                                send_telegram_message(token, chat_id, f"Ocurrió un error al procesar tu consulta: {msg_err}")
+                            except Exception:
+                                pass
         except Exception as e:
             telegram_status["running"] = False
             telegram_status["lastError"] = str(e)
+            print(f"[Telegram] Error en loop: {e}", flush=True)
             time.sleep(5)
 
 # ==============================================================================

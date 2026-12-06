@@ -565,6 +565,9 @@
         <p class="text-xs text-[#3E5669] leading-relaxed">
           Cuando no tengas la PC a mano, <b>mandale un mensaje o audio de voz a tu Telegram</b> (ej: <i>"¿Cuántas consultas o carritos hubo hoy?"</i> o <i>"Acordate que el envío gratis es desde $120.000"</i>). Te va a responder con texto o <b>Nota de Voz</b>.
         </p>
+        <div id="tg-live-status-box" class="mt-3 px-3 py-2 rounded-lg bg-white border border-[#dbe2ea] text-xs text-[#2C302E]">
+          Estado: verificando...
+        </div>
       </div>
 
     </aside>
@@ -1147,18 +1150,23 @@
         // Estado de Telegram
         window.currentTelegramAllowedIds = data.telegramAllowedChatIds ?? '8523533105';
         const tgText = document.getElementById('tg-status-text');
+        const tgBox = document.getElementById('tg-live-status-box');
         if (data.telegramStatus?.running) {
           tgText.innerHTML = `<span class="text-[#3B5E46]">●</span> @${data.telegramStatus.botUsername || 'Telegram Activo'}`;
           tgText.title = 'Bot de Telegram conectado';
+          if (tgBox) tgBox.innerHTML = `<span class="font-bold text-[#3B5E46]">Conectado:</span> @${escapeHtml(data.telegramStatus.botUsername || 'Telegram')} · IDs autorizados: <b>${escapeHtml(window.currentTelegramAllowedIds || 'Todos')}</b>`;
         } else if (data.telegramConfigured && data.telegramStatus?.lastError) {
           tgText.textContent = 'Telegram: Error de conexión';
           tgText.title = data.telegramStatus.lastError;
+          if (tgBox) tgBox.innerHTML = `<span class="font-bold text-[#8C3B32]">Error de conexión:</span> ${escapeHtml(data.telegramStatus.lastError)}`;
         } else if (data.telegramConfigured) {
           tgText.textContent = 'Telegram: Verificando...';
           tgText.title = 'Verificando conexión con Telegram';
+          if (tgBox) tgBox.textContent = 'Estado: token cargado, verificando conexión con Telegram...';
         } else {
           tgText.textContent = 'Configuración';
           tgText.title = 'Configuración';
+          if (tgBox) tgBox.textContent = 'Estado: sin token de Telegram configurado.';
         }
 
         // Renderizar Galería de Archivos Reales de Marcos
