@@ -92,8 +92,8 @@
     <button id="panel-tab-chat" role="tab" aria-selected="true" aria-controls="panel-chat" onclick="showPanelTab('chat')" class="px-4 py-2 rounded-full text-sm font-semibold bg-black text-white"><i class="fa-solid fa-comment" aria-hidden="true"></i><span>Chat</span></button>
     <button id="panel-tab-tools" role="tab" aria-selected="false" aria-controls="panel-tools" aria-expanded="false" tabindex="-1" onclick="toggleToolsMenu()" class="px-4 py-2 rounded-full text-sm font-semibold bg-[#f4f4f4] text-black flex items-center justify-between"><span class="inline-flex items-center gap-2"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Herramientas</span></span><i id="tools-submenu-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform" aria-hidden="true"></i></button>
     <div id="tools-submenu" hidden class="flex flex-col gap-1 pl-3 pr-1 py-1 border-l-2 border-[#e5e5e5] ml-3">
-      <button type="button" data-tool-btn="clips" onclick="openToolSection('clips')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-film text-[11px]" aria-hidden="true"></i><span>Armar Reel</span></button>
-      <button type="button" data-tool-btn="reels" onclick="openToolSection('reels')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-clapperboard text-[11px]" aria-hidden="true"></i><span>Reels Listos</span></button>
+      <button type="button" data-tool-btn="clips" hidden onclick="openToolSection('clips')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-film text-[11px]" aria-hidden="true"></i><span>Armar Reel</span></button>
+      <button type="button" data-tool-btn="reels" hidden onclick="openToolSection('reels')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-clapperboard text-[11px]" aria-hidden="true"></i><span>Reels Listos</span></button>
       <button type="button" data-tool-btn="store-cms" onclick="openToolSection('store-cms')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-store text-[11px]" aria-hidden="true"></i><span>Tienda &amp; Agente IA</span></button>
       <button type="button" data-tool-btn="memory" onclick="openToolSection('memory')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-brain text-[11px]" aria-hidden="true"></i><span>Memoria del Negocio</span></button>
       <button type="button" data-tool-btn="telegram" onclick="openToolSection('telegram')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-brands fa-telegram text-[11px]" aria-hidden="true"></i><span>Telegram con Voz</span></button>
@@ -234,7 +234,7 @@
     <aside id="panel-tools" role="tabpanel" aria-labelledby="panel-tab-tools" hidden class="w-full min-h-0 flex flex-col bg-[#fafafa] h-full overflow-y-auto p-4 space-y-4">
 
       <!-- BLOQUE 1: SUBIR CLIPS CORTOS O FOTOS REALES DEL CELULAR DE MARCOS -->
-      <div id="tool-card-clips" data-tool-section="clips" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm">
+      <div id="tool-card-clips" data-tool-section="clips" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-mobile-screen-button text-[#171717]"></i>
@@ -339,7 +339,7 @@
       </div>
 
       <!-- BLOQUE 4: CMS TIENDA WEB & AGENTE IA (MISS WAPAS) -->
-      <div id="store-cms-card" data-tool-section="store-cms" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
+      <div id="store-cms-card" data-tool-section="store-cms" class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-sm text-[#2C302E] flex items-center gap-2">
             <i class="fa-solid fa-store text-[#A84438]"></i>
@@ -730,7 +730,7 @@
   </div>
 
   <script>
-    let activeToolSection = 'clips';
+    let activeToolSection = 'store-cms';
 
     function setToolsSubmenuOpen(isOpen) {
       const sub = document.getElementById('tools-submenu');
