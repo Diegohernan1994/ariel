@@ -49,6 +49,17 @@ TOOLS = [
     tool("update_store_settings_and_ai", "Modifica datos generales de la tienda online o las reglas/bienvenida del Asesor IA de la tienda en vivo ante pedido explícito del dueño.",
          {"field": {"type": "string", "enum": ["brandName", "phoneDisplay", "freeShippingThreshold", "transferDiscountPercent", "welcomeMessage", "add_ai_rule", "remove_ai_rule", "delete_memory_rule"]},
           "value": {"type": "string", "description": "Nuevo valor (o texto de la regla a agregar/quitar, o ID de memoria a borrar)"}}),
+    tool("list_orders", "Lista los pedidos recientes de la tienda online con su estado de pago, seguimiento y qué cuenta de Mercado Pago fue asignada.",
+         {"limit": {"type": "integer", "description": "Cantidad máxima de pedidos a listar (default 20)"}}),
+    tool("manage_order", "Gestiona un pedido por número (ej. MW-1001): aprobar transferencia, cargar código/link de seguimiento (Correo Argentino o PedidosYa), marcar en reparto o marcar entregado (dispara WhatsApp al cliente y aviso al dueño).",
+         {"order_number": {"type": "string", "description": "Número de pedido, ej. MW-1001"},
+          "action": {"type": "string", "enum": ["approve_transfer", "attach_tracking", "mark_near", "mark_delivered"]},
+          "carrier": {"type": "string", "description": "Correo Argentino o PedidosYa (para attach_tracking)"},
+          "tracking_code": {"type": "string", "description": "Código de seguimiento de Correo Argentino (para attach_tracking)"},
+          "tracking_url": {"type": "string", "description": "Link de seguimiento de PedidosYa o Correo (opcional)"}}),
+    tool("manage_mp_accounts", "Consulta el estado de rotación de las 4 cuentas de Mercado Pago o activa/desactiva una cuenta (mp_1, mp_2, mp_3, mp_4).",
+         {"action": {"type": "string", "enum": ["status", "enable", "disable"]},
+          "account_id": {"type": "string", "description": "mp_1, mp_2, mp_3 o mp_4 (para enable/disable)"}}),
 ]
 
 
@@ -229,6 +240,45 @@ def run_tool(name, args, api, selected_files):
             raise ValueError("Campo de configuración no soportado")
         api["save_state"](state)
         return {"saved": True, "publishedToStore": True, "field": field, "value": val}
+    if name == "list_orders":
+        svc = api.get("orders_service")
+        if not svc:
+            return {"error": "Servicio de pedidos no disponible."}
+        limit = max(1, min(50, int(args.get("limit") or 20)))
+        return {"orders": svc.list_orders(limit=limit), "rotation": svc.get_sanitized_integrations()}
+    if name == "manage_order":
+        svc = api.get("orders_service")
+        if not svc:
+            return {"error": "Servicio de pedidos no disponible."}
+        ref = str(args.get("order_number") or "").strip()
+        act = str(args.get("action") or "").strip()
+        if act == "approve_transfer":
+            order = svc.confirm_payment(ref, source="Transferencia aprobada desde chat/Telegram")
+        elif act == "attach_tracking":
+            order = svc.attach_tracking(
+                ref,
+                args.get("carrier") or "Correo Argentino",
+                args.get("tracking_code") or "",
+                args.get("tracking_url") or "",
+            )
+        elif act == "mark_near":
+            order = svc.update_delivery_milestone(ref, "near_delivery", source="Chat/Telegram")
+        elif act == "mark_delivered":
+            order = svc.update_delivery_milestone(ref, "delivered", source="Chat/Telegram")
+        else:
+            raise ValueError("Acción de pedido inválida")
+        return {"ok": True, "order": order}
+    if name == "manage_mp_accounts":
+        svc = api.get("orders_service")
+        if not svc:
+            return {"error": "Servicio de pedidos no disponible."}
+        act = str(args.get("action") or "status").strip()
+        if act == "status":
+            return svc.get_sanitized_integrations()
+        acc_id = str(args.get("account_id") or "").strip()
+        if acc_id not in ("mp_1", "mp_2", "mp_3", "mp_4"):
+            raise ValueError("Indicá una cuenta válida: mp_1, mp_2, mp_3 o mp_4")
+        return svc.toggle_mp_account(acc_id, enabled=(act == "enable"))
     if name == "build_reel":
         filename = api["generate_visual_reel"](selected_files=selected_files)
         return {"created": True, "reel": filename, "published": False}
@@ -258,7 +308,7 @@ No exageres los modismos, no uses lunfardo forzado ni trates al dueño con confi
 Respondé breve cuando alcance y explicá más cuando haga falta. No uses emojis salvo que te los pidan.
 Si redactás para otra audiencia, respetá el tono solicitado para esa pieza.
 Sos una IA con herramientas reales.
-Podés administrar directamente la tienda online pública y su Asesor IA cuando el dueño te lo pida: usá read_store_cms para consultar el catálogo/reglas actuales, update_store_product para cambiar precios, stock o descripciones, add_store_product para sumar productos nuevos y update_store_settings_and_ai para cambiar datos de la tienda o reglas del Asesor IA (esos cambios se publican en vivo en la tienda). No ofrezcas armar videos ni reels.
+Podés administrar directamente la tienda online pública, su Asesor IA y los pedidos/envíos cuando el dueño te lo pida: usá read_store_cms para consultar el catálogo/reglas/documentos actuales, update_store_product para cambiar precios, stock o descripciones, add_store_product para sumar productos nuevos, update_store_settings_and_ai para cambiar datos de la tienda o reglas del Asesor IA, list_orders / manage_order para aprobar transferencias, cargar códigos de seguimiento de Correo Argentino o links de PedidosYa y marcar entregas (disparando avisos por WhatsApp), y manage_mp_accounts para consultar o activar/desactivar alguna de las 4 cuentas rotativas de Mercado Pago. No ofrezcas armar videos ni reels.
 Nunca inventes métricas, ventas, stock, precios, urgencia, garantías, fuentes o resultados.
 Datos ausentes son desconocidos. No recomiendes cambios publicitarios sin evidencia suficiente.
 Cuando el dueño pregunte por analítica, explicá con palabras cotidianas, sin asumir conocimientos.

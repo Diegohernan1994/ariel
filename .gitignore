@@ -25,3 +25,5 @@ support.sqlite3*
 
 media-library.sqlite3*
 uploads_reales/
+orders.sqlite3*
+.integrations.secrets.json*

@@ -752,11 +752,26 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
 
         if path == "/api/public/store-data":
             state = load_state()
+            integ = orders_service.get_sanitized_integrations()
+            mp_live = any(a.get("enabled") and a.get("accessTokenConfigured") for a in integ.get("mpAccounts", []))
             self._send_json({
                 "storefrontConfig": state.get("storefrontConfig", {}),
                 "storeCatalog": state.get("storeCatalog", []),
-                "storeAgentConfig": state.get("storeAgentConfig", {})
+                "storeAgentConfig": state.get("storeAgentConfig", {}),
+                "transferBank": integ.get("transferBank", {}),
+                "mpLiveAvailable": mp_live,
             })
+            return
+
+        if path == "/api/orders":
+            self._send_json({
+                "orders": orders_service.list_orders(limit=60),
+                "integrations": orders_service.get_sanitized_integrations(),
+            })
+            return
+
+        if path == "/api/integrations":
+            self._send_json(orders_service.get_sanitized_integrations())
             return
 
         if path == "/api/state":
@@ -902,6 +917,65 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 self._send_json({'error': str(error)}, 400)
             except Exception:
                 self._send_json({'error': 'La ayuda no pudo responder por un problema del sistema. Podés volver a intentar.'}, 500)
+            return
+
+        if path == "/api/public/orders":
+            try:
+                state = load_state()
+                result = orders_service.create_order(
+                    payload,
+                    state.get("storeCatalog", []),
+                    state.get("storefrontConfig", {}),
+                )
+                self._send_json({"ok": True, **result})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
+            return
+
+        if path.startswith("/api/webhooks/mercadopago/"):
+            account_id = path.rsplit("/", 1)[-1].strip()
+            query_params = {k: v[0] for k, v in urllib.parse.parse_qs(parsed.query).items()}
+            res = orders_service.handle_mp_webhook(account_id, self.headers, query_params, payload)
+            self._send_json(res, res.get("status", 200))
+            return
+
+        if path == "/api/webhooks/tracking":
+            res = orders_service.handle_17track_webhook(self.headers, raw_body.encode("utf-8"))
+            self._send_json(res, res.get("status", 200))
+            return
+
+        if path == "/api/orders/action":
+            action = str(payload.get("action") or "").strip()
+            order_ref = str(payload.get("orderId") or payload.get("orderNumber") or "").strip()
+            try:
+                if action == "approve_transfer":
+                    updated = orders_service.confirm_payment(order_ref, source="Transferencia aprobada por dueño")
+                elif action == "attach_tracking":
+                    updated = orders_service.attach_tracking(
+                        order_ref,
+                        payload.get("carrier", "Correo Argentino"),
+                        payload.get("trackingCode", ""),
+                        payload.get("trackingUrl", ""),
+                    )
+                elif action == "mark_near":
+                    updated = orders_service.update_delivery_milestone(
+                        order_ref, "near_delivery", detail=payload.get("detail", ""), source="Manual"
+                    )
+                elif action == "mark_delivered":
+                    updated = orders_service.update_delivery_milestone(
+                        order_ref, "delivered", detail=payload.get("detail", ""), source="Manual"
+                    )
+                else:
+                    self._send_json({"error": "Acción de pedido inválida."}, 400)
+                    return
+                self._send_json({"ok": True, "order": updated, "orders": orders_service.list_orders(limit=60)})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
+            return
+
+        if path == "/api/integrations":
+            saved = orders_service.save_integrations(payload)
+            self._send_json({"ok": True, "integrations": saved})
             return
 
         if path == "/api/store-status/scan":
@@ -1357,12 +1431,35 @@ def notify_store_monitor_telegram(report, previous_state):
             print(f"[Telegram] Error enviando alerta de tienda a {cid}: {err}", flush=True)
 
 
+def notify_owner_telegram_message(text):
+    state = load_state()
+    tg = state.get("telegramConfig", {})
+    token = os.environ.get("TELEGRAM_BOT_TOKEN") or tg.get("botToken", "").strip()
+    if not token:
+        return
+    env_allowed = os.environ.get("TELEGRAM_ALLOWED_CHAT_IDS", "").strip()
+    cfg_allowed = tg.get("allowedChatIds", DEFAULT_TELEGRAM_ALLOWED_CHAT_IDS)
+    allowed_ids = sorted(parse_allowed_telegram_chat_ids(env_allowed) | parse_allowed_telegram_chat_ids(cfg_allowed))
+    for cid in allowed_ids:
+        try:
+            send_telegram_message(token, cid, text)
+        except Exception as err:
+            print(f"[Telegram] Error enviando aviso al dueño ({cid}): {err}", flush=True)
+
+
 from store_monitor import StoreMonitor
+from orders_service import OrdersService
 access_control = AccessControl(DATA_DIR, os.environ.get("PUBLIC_PANEL_URL", ""), os.environ.get("ARIEL_LOCAL_SETUP") == "1")
 store_monitor = StoreMonitor(
     os.path.join(DATA_DIR, "store-monitor.sqlite3"),
     lambda: load_state().get("storeCatalog") or load_state().get("products", []),
     on_result=notify_store_monitor_telegram,
+)
+orders_service = OrdersService(
+    DATA_DIR,
+    public_panel_url=os.environ.get("PUBLIC_PANEL_URL", "https://ariel.gdtwo.com"),
+    store_url="https://tienda-misswapas.gdtwo.com",
+    telegram_notifier=notify_owner_telegram_message,
 )
 
 if __name__ == "__main__":

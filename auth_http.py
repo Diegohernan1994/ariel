@@ -109,6 +109,14 @@ class AuthHTTPMixin:
         if self.headers.get_content_type() != 'application/json':
             self._auth_json({'error': 'Se requiere JSON'}, 415)
             return False
+        if path == '/api/public/orders':
+            origin = self.headers.get('Origin', '')
+            if origin and origin not in self.server.store_origins:
+                self._auth_json({'error': 'Origen no autorizado'}, 403)
+                return False
+            return True
+        if path.startswith('/api/webhooks/mercadopago/') or path == '/api/webhooks/tracking':
+            return True
         if path == '/api/track':
             if self.headers.get('Origin', '') not in self.server.store_origins:
                 self._auth_json({'error': 'Origen no autorizado'}, 403)

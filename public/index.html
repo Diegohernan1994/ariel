@@ -95,6 +95,8 @@
       <button type="button" data-tool-btn="clips" hidden onclick="openToolSection('clips')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-film text-[11px]" aria-hidden="true"></i><span>Armar Reel</span></button>
       <button type="button" data-tool-btn="reels" hidden onclick="openToolSection('reels')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-clapperboard text-[11px]" aria-hidden="true"></i><span>Reels Listos</span></button>
       <button type="button" data-tool-btn="store-cms" onclick="openToolSection('store-cms')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-store text-[11px]" aria-hidden="true"></i><span>Tienda &amp; Agente IA</span></button>
+      <button type="button" data-tool-btn="orders" onclick="openToolSection('orders')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-box-open text-[11px]" aria-hidden="true"></i><span>Pedidos y Envíos</span></button>
+      <button type="button" data-tool-btn="integrations" onclick="openToolSection('integrations')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-plug text-[11px]" aria-hidden="true"></i><span>Pagos, WhatsApp y APIs</span></button>
       <button type="button" data-tool-btn="memory" onclick="openToolSection('memory')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-brain text-[11px]" aria-hidden="true"></i><span>Memoria del Negocio</span></button>
       <button type="button" data-tool-btn="telegram" onclick="openToolSection('telegram')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-brands fa-telegram text-[11px]" aria-hidden="true"></i><span>Telegram con Voz</span></button>
     </div>
@@ -570,6 +572,128 @@
         </div>
       </div>
 
+      <!-- BLOQUE 7: PEDIDOS Y ENVÍOS -->
+      <div id="tool-card-orders" data-tool-section="orders" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ececec]">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-[#171717]">Pedidos y Seguimiento de Envíos</h3>
+            <p class="text-xs text-[#6B706C]">Aprobá transferencias, cargá códigos de Correo Argentino o links de PedidosYa y dispará avisos automáticos por WhatsApp al cliente y Telegram al dueño.</p>
+          </div>
+          <button type="button" onclick="loadOrdersAndIntegrations()" class="px-3 py-1.5 border border-[#d4d4d4] bg-white hover:bg-[#f4f4f4] text-xs font-semibold text-[#171717]">Actualizar</button>
+        </div>
+        <div id="orders-rotation-summary" class="text-xs bg-[#fafafa] border border-[#e5e5e5] px-3 py-2 text-[#2C302E]"></div>
+        <div id="orders-list-container" class="space-y-3">
+          <div class="text-xs text-[#6B706C] py-4 text-center bg-[#fafafa] border border-[#ececec]">Cargando pedidos...</div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 8: PAGOS (4 CUENTAS MERCADO PAGO), WHATSAPP CLOUD API Y 17TRACK -->
+      <div id="tool-card-integrations" data-tool-section="integrations" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ececec]">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-[#171717]">Pagos, WhatsApp y Seguimiento (APIs)</h3>
+            <p class="text-xs text-[#6B706C]">Cargá las credenciales cuando las tengas listas. Los tokens se guardan cifrados/ocultos en el servidor y nunca se exponen en la tienda.</p>
+          </div>
+          <button type="button" onclick="saveIntegrationsForm()" class="px-4 py-2 bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">Guardar integraciones</button>
+        </div>
+        <p id="integrations-status-msg" class="text-xs font-semibold text-[#3B5E46] hidden"></p>
+
+        <!-- 1. Mercado Pago: 4 Cuentas Rotativas -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-xs sm:text-sm text-[#171717]">1. Mercado Pago (4 Cuentas con Rotación Automática)</h4>
+              <p class="text-[11px] text-[#6B706C]">Cada venta rota a la siguiente cuenta activa y usa su propia URL de Webhook para verificar el pago de forma 100% segura.</p>
+            </div>
+            <label class="text-xs text-[#2C302E] flex items-center gap-2">
+              <span>Modo:</span>
+              <select id="int-mp-mode" class="border border-[#d4d4d4] bg-[#fafafa] px-2.5 py-1.5 text-xs">
+                <option value="round_robin">Rotación automática (1 → 2 → 3 → 4)</option>
+                <option value="manual_first">Usar siempre la primera cuenta activa</option>
+              </select>
+            </label>
+          </div>
+          <div id="int-mp-accounts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 2. WhatsApp Cloud API (Meta) -->
+        <div class="pt-4 border-t border-[#ececec] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-xs sm:text-sm text-[#171717]">2. WhatsApp Cloud API Oficial (Meta)</h4>
+              <p class="text-[11px] text-[#6B706C]">Envía los avisos al cliente (bienvenida/compra, seguimiento, en reparto y entregado) usando plantillas Utility oficiales.</p>
+            </div>
+            <label class="text-xs font-semibold flex items-center gap-2">
+              <input id="int-wa-enabled" type="checkbox" />
+              <span>Activar envíos de WhatsApp</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <label class="block">
+              <span class="block font-semibold mb-1">Phone Number ID</span>
+              <input id="int-wa-phone-id" type="text" placeholder="Ej: 123456789012345" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold mb-1">Access Token permanente (Meta) <span id="int-wa-token-hint" class="text-[#6B706C] font-normal"></span></span>
+              <input id="int-wa-token" type="password" placeholder="Dejar vacío para conservar el actual" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold mb-1">Idioma de plantillas</span>
+              <input id="int-wa-lang" type="text" placeholder="es_AR" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" />
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+            <label class="block"><span class="block text-[11px] text-[#6B706C] mb-1">Plantilla Transferencia</span><input id="int-wa-tpl-transfer" type="text" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-2.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[11px] text-[#6B706C] mb-1">Plantilla Bienvenida/Pago</span><input id="int-wa-tpl-confirmed" type="text" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-2.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[11px] text-[#6B706C] mb-1">Plantilla Seguimiento</span><input id="int-wa-tpl-shipped" type="text" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-2.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[11px] text-[#6B706C] mb-1">Plantilla En Reparto</span><input id="int-wa-tpl-near" type="text" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-2.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[11px] text-[#6B706C] mb-1">Plantilla Entregado</span><input id="int-wa-tpl-delivered" type="text" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-2.5 py-1.5" /></label>
+          </div>
+        </div>
+
+        <!-- 3. 17TRACK (Correo Argentino) -->
+        <div class="pt-4 border-t border-[#ececec] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-xs sm:text-sm text-[#171717]">3. Seguimiento Automático Correo Argentino (17TRACK)</h4>
+              <p class="text-[11px] text-[#6B706C]">Detecta automáticamente cuando Correo Argentino pasa a "En reparto" y "Entregado".</p>
+            </div>
+            <label class="text-xs font-semibold flex items-center gap-2">
+              <input id="int-t17-enabled" type="checkbox" />
+              <span>Activar 17TRACK</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <label class="block">
+              <span class="block font-semibold mb-1">17TRACK API Key (17token) <span id="int-t17-key-hint" class="text-[#6B706C] font-normal"></span></span>
+              <input id="int-t17-key" type="password" placeholder="Dejar vacío para conservar actual" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold mb-1">Webhook Secret (opcional) <span id="int-t17-sec-hint" class="text-[#6B706C] font-normal"></span></span>
+              <input id="int-t17-secret" type="password" placeholder="Clave secreta de 17TRACK" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" />
+            </label>
+            <div class="block">
+              <span class="block font-semibold mb-1">URL de Webhook para pegar en 17TRACK</span>
+              <div class="flex gap-1">
+                <input id="int-t17-webhook-url" type="text" readonly class="w-full border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-2 text-[11px]" />
+                <button type="button" onclick="copyInputValue('int-t17-webhook-url')" class="px-2.5 border border-[#d4d4d4] bg-white text-[11px] font-semibold">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Datos Bancarios Transferencia -->
+        <div class="pt-4 border-t border-[#ececec] space-y-3">
+          <h4 class="font-bold text-xs sm:text-sm text-[#171717]">4. Datos Bancarios para Transferencia (15% OFF)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <label class="block"><span class="block font-semibold mb-1">Alias</span><input id="int-bank-alias" type="text" placeholder="MISS.WAPAS.OK" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">CBU / CVU</span><input id="int-bank-cbu" type="text" placeholder="000000..." class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">Titular</span><input id="int-bank-holder" type="text" placeholder="Miss Wapas" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">Banco / Billetera</span><input id="int-bank-name" type="text" placeholder="Ej: Banco Macro / Mercado Pago" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+          </div>
+        </div>
+      </div>
+
     </aside>
     <section id="panel-gallery" role="tabpanel" aria-labelledby="panel-tab-gallery" hidden class="w-full min-h-0 h-full overflow-y-auto bg-[#fafafa] p-4 space-y-4">
       <h2 class="text-lg font-semibold">Galería de Fotos</h2>
@@ -893,6 +1017,9 @@
       });
       if (dispatchNav) {
         showPanelTab('tools');
+      }
+      if (activeToolSection === 'orders' || activeToolSection === 'integrations') {
+        loadOrdersAndIntegrations();
       }
     }
 
@@ -2358,6 +2485,223 @@
       const val = document.getElementById('chat-input').value.trim();
       if (val) sendChatMessage(val);
     });
+
+    async function loadOrdersAndIntegrations() {
+      try {
+        const res = await fetch('/api/orders');
+        if (!res.ok) return;
+        const data = await res.json();
+        renderOrdersPanel(data.orders || [], data.integrations || {});
+        renderIntegrationsPanel(data.integrations || {});
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function copyInputValue(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+    }
+
+    function renderOrdersPanel(orders, integ) {
+      const summary = document.getElementById('orders-rotation-summary');
+      if (summary) {
+        const nextLabel = integ.nextMpAccountLabel || 'Sin cuentas MP activas';
+        const activeCount = (integ.mpAccounts || []).filter(a => a.enabled && a.accessTokenConfigured).length;
+        summary.innerHTML = `Próxima cuenta de Mercado Pago en rotación: <b>${escapeHtml(nextLabel)}</b> · Cuentas MP con credenciales listas: <b>${activeCount}/4</b> · WhatsApp Meta: <b>${integ.whatsapp?.enabled && integ.whatsapp?.accessTokenConfigured ? 'Activo' : 'Pendiente de credenciales'}</b> · 17TRACK: <b>${integ.tracking17?.enabled && integ.tracking17?.apiKeyConfigured ? 'Activo' : 'Pendiente de API key'}</b>`;
+      }
+      const box = document.getElementById('orders-list-container');
+      if (!box) return;
+      if (!orders.length) {
+        box.innerHTML = '<div class="text-xs text-[#6B706C] py-6 text-center bg-[#fafafa] border border-[#ececec]">Todavía no hay pedidos registrados. Cuando ingrese una compra desde la tienda online, aparecerá acá y también te avisará por Telegram.</div>';
+        return;
+      }
+      const statusLabels = {
+        pending_transfer: 'Pendiente transferencia',
+        pending_payment: 'Pendiente Mercado Pago',
+        paid: 'Pagado / Para despachar',
+        shipped: 'Enviado (con seguimiento)',
+        near_delivery: 'En reparto / Cerca',
+        delivered: 'Entregado'
+      };
+      box.innerHTML = orders.map(o => {
+        const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+        const mpBadge = o.mpAccountId ? ` · MP: ${escapeHtml(o.mpAccountId)}` : '';
+        const trackingInfo = o.trackingCode || o.trackingUrl
+          ? `<div class="text-[11px] text-[#355670] mt-1">Seguimiento (${escapeHtml(o.carrier || '')}): <b>${escapeHtml(o.trackingCode || o.trackingUrl)}</b></div>`
+          : '';
+        return `
+          <div class="bg-[#fafafa] border border-[#e5e5e5] p-3.5 text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-[#171717]">${escapeHtml(o.orderNumber)} — ${escapeHtml(o.customerName)} <span class="font-normal text-[#6B706C]">(+${escapeHtml(o.customerPhone)})</span></div>
+              <span class="px-2 py-0.5 bg-white border border-[#d4d4d4] text-[11px] font-semibold">${escapeHtml(statusLabels[o.status] || o.status)}</span>
+            </div>
+            <div class="text-[#444]">${escapeHtml(itemsTxt)} · <b>$${Number(o.total || 0).toLocaleString('es-AR')} ARS</b> (${escapeHtml(o.paymentMethod)}${mpBadge})</div>
+            <div class="text-[11px] text-[#6B706C]">Envío: ${escapeHtml(o.shippingMethod || '')} — ${escapeHtml(o.shippingAddress || '')} ${escapeHtml(o.shippingCity || '')} ${escapeHtml(o.shippingProvince || '')}</div>
+            ${trackingInfo}
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${o.paymentMethod === 'transferencia' && o.paymentStatus !== 'paid' ? `<button type="button" onclick="runOrderAction('${o.id}', 'approve_transfer')" class="px-2.5 py-1 bg-[#171717] text-white text-[11px] font-semibold">Aprobar transferencia</button>` : ''}
+              <button type="button" onclick="promptAttachTracking('${o.id}', '${escapeHtml(o.carrier || 'Correo Argentino')}')" class="px-2.5 py-1 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-[11px] font-semibold">Cargar seguimiento</button>
+              <button type="button" onclick="runOrderAction('${o.id}', 'mark_near')" class="px-2.5 py-1 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-[11px] font-semibold">Avisar: En reparto</button>
+              <button type="button" onclick="runOrderAction('${o.id}', 'mark_delivered')" class="px-2.5 py-1 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-[11px] font-semibold">Marcar Entregado</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function runOrderAction(orderId, action, extra = {}) {
+      const res = await fetch('/api/orders/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, action, ...extra })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'No se pudo actualizar el pedido.');
+        return;
+      }
+      loadOrdersAndIntegrations();
+    }
+
+    function promptAttachTracking(orderId, defaultCarrier) {
+      const carrier = prompt('Correo (escribí "Correo Argentino" o "PedidosYa"):', defaultCarrier || 'Correo Argentino');
+      if (!carrier) return;
+      const val = prompt(
+        carrier.toLowerCase().includes('pedidos')
+          ? 'Pegá el link de seguimiento de PedidosYa:'
+          : 'Ingresá el código de seguimiento de Correo Argentino:'
+      );
+      if (!val) return;
+      const isUrl = /^https?:\/\//i.test(val.trim());
+      runOrderAction(orderId, 'attach_tracking', {
+        carrier: carrier.trim(),
+        trackingCode: isUrl ? '' : val.trim(),
+        trackingUrl: isUrl ? val.trim() : ''
+      });
+    }
+
+    function renderIntegrationsPanel(integ) {
+      const modeSel = document.getElementById('int-mp-mode');
+      if (modeSel) modeSel.value = integ.mpRotationMode || 'round_robin';
+      const grid = document.getElementById('int-mp-accounts-grid');
+      if (grid && Array.isArray(integ.mpAccounts)) {
+        grid.innerHTML = integ.mpAccounts.map((a, idx) => `
+          <div class="bg-[#fafafa] border border-[#e5e5e5] p-3 space-y-2 text-xs" data-mp-acc="${a.id}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#171717]">Cuenta ${idx + 1} (${a.id}) ${integ.nextMpAccountId === a.id ? '· Próxima' : ''}</span>
+              <label class="flex items-center gap-1.5 font-semibold">
+                <input type="checkbox" class="mp-enabled" ${a.enabled ? 'checked' : ''} />
+                <span>Activa</span>
+              </label>
+            </div>
+            <label class="block">
+              <span class="block text-[11px] text-[#6B706C] mb-0.5">Nombre / Titular</span>
+              <input type="text" class="mp-label w-full border border-[#d4d4d4] bg-white px-2.5 py-1.5" value="${escapeHtml(a.label || '')}" />
+            </label>
+            <label class="block">
+              <span class="block text-[11px] text-[#6B706C] mb-0.5">Access Token Producción ${a.accessTokenConfigured ? `(Cargada ${escapeHtml(a.accessTokenHint)})` : '(Sin cargar)'}</span>
+              <input type="password" class="mp-token w-full border border-[#d4d4d4] bg-white px-2.5 py-1.5" placeholder="APP_USR-... (dejar vacío para conservar)" />
+            </label>
+            <label class="block">
+              <span class="block text-[11px] text-[#6B706C] mb-0.5">Webhook Secret ${a.webhookSecretConfigured ? '(Configurado)' : '(Sin cargar)'}</span>
+              <input type="password" class="mp-secret w-full border border-[#d4d4d4] bg-white px-2.5 py-1.5" placeholder="Secreto de firma HMAC de Mercado Pago" />
+            </label>
+            <div>
+              <span class="block text-[11px] text-[#6B706C] mb-0.5">URL de Webhook para esta cuenta</span>
+              <div class="flex gap-1">
+                <input id="mp-wh-${a.id}" type="text" readonly value="${escapeHtml(a.webhookUrl || '')}" class="w-full border border-[#d4d4d4] bg-[#f0f0f0] px-2 py-1 text-[11px]" />
+                <button type="button" onclick="copyInputValue('mp-wh-${a.id}')" class="px-2 border border-[#d4d4d4] bg-white text-[11px] font-semibold">Copiar</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      const wa = integ.whatsapp || {};
+      const tpls = wa.templates || {};
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+      setChk('int-wa-enabled', wa.enabled);
+      setVal('int-wa-phone-id', wa.phoneNumberId);
+      setVal('int-wa-lang', wa.languageCode || 'es_AR');
+      const waHint = document.getElementById('int-wa-token-hint');
+      if (waHint) waHint.textContent = wa.accessTokenConfigured ? `(Cargado ${wa.accessTokenHint})` : '(Sin cargar)';
+      setVal('int-wa-tpl-transfer', tpls.transfer_pending || 'pedido_transferencia_pendiente');
+      setVal('int-wa-tpl-confirmed', tpls.order_confirmed || 'pedido_confirmado_bienvenida');
+      setVal('int-wa-tpl-shipped', tpls.order_shipped || 'pedido_enviado_seguimiento');
+      setVal('int-wa-tpl-near', tpls.order_near || 'pedido_en_reparto');
+      setVal('int-wa-tpl-delivered', tpls.order_delivered || 'pedido_entregado');
+
+      const t17 = integ.tracking17 || {};
+      setChk('int-t17-enabled', t17.enabled);
+      setVal('int-t17-webhook-url', t17.webhookUrl || '');
+      const t17Hint = document.getElementById('int-t17-key-hint');
+      if (t17Hint) t17Hint.textContent = t17.apiKeyConfigured ? `(Cargada ${t17.apiKeyHint})` : '(Sin cargar)';
+      const t17SecHint = document.getElementById('int-t17-sec-hint');
+      if (t17SecHint) t17SecHint.textContent = t17.webhookSecretConfigured ? '(Configurado)' : '(Opcional)';
+
+      const tb = integ.transferBank || {};
+      setVal('int-bank-alias', tb.alias);
+      setVal('int-bank-cbu', tb.cbu);
+      setVal('int-bank-holder', tb.holder);
+      setVal('int-bank-name', tb.bank);
+    }
+
+    async function saveIntegrationsForm() {
+      const mpAccounts = Array.from(document.querySelectorAll('#int-mp-accounts-grid [data-mp-acc]')).map(card => ({
+        id: card.getAttribute('data-mp-acc'),
+        enabled: card.querySelector('.mp-enabled')?.checked ?? true,
+        label: card.querySelector('.mp-label')?.value.trim() || '',
+        accessToken: card.querySelector('.mp-token')?.value.trim() || '',
+        webhookSecret: card.querySelector('.mp-secret')?.value.trim() || ''
+      }));
+      const payload = {
+        mpRotationMode: document.getElementById('int-mp-mode')?.value || 'round_robin',
+        mpAccounts,
+        whatsapp: {
+          enabled: document.getElementById('int-wa-enabled')?.checked ?? false,
+          phoneNumberId: document.getElementById('int-wa-phone-id')?.value.trim() || '',
+          accessToken: document.getElementById('int-wa-token')?.value.trim() || '',
+          languageCode: document.getElementById('int-wa-lang')?.value.trim() || 'es_AR',
+          templates: {
+            transfer_pending: document.getElementById('int-wa-tpl-transfer')?.value.trim() || 'pedido_transferencia_pendiente',
+            order_confirmed: document.getElementById('int-wa-tpl-confirmed')?.value.trim() || 'pedido_confirmado_bienvenida',
+            order_shipped: document.getElementById('int-wa-tpl-shipped')?.value.trim() || 'pedido_enviado_seguimiento',
+            order_near: document.getElementById('int-wa-tpl-near')?.value.trim() || 'pedido_en_reparto',
+            order_delivered: document.getElementById('int-wa-tpl-delivered')?.value.trim() || 'pedido_entregado'
+          }
+        },
+        tracking17: {
+          enabled: document.getElementById('int-t17-enabled')?.checked ?? false,
+          apiKey: document.getElementById('int-t17-key')?.value.trim() || '',
+          webhookSecret: document.getElementById('int-t17-secret')?.value.trim() || ''
+        },
+        transferBank: {
+          alias: document.getElementById('int-bank-alias')?.value.trim() || '',
+          cbu: document.getElementById('int-bank-cbu')?.value.trim() || '',
+          holder: document.getElementById('int-bank-holder')?.value.trim() || '',
+          bank: document.getElementById('int-bank-name')?.value.trim() || ''
+        }
+      };
+      const res = await fetch('/api/integrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const msg = document.getElementById('integrations-status-msg');
+      if (res.ok && data.integrations) {
+        renderIntegrationsPanel(data.integrations);
+        if (msg) {
+          msg.textContent = 'Integraciones y credenciales guardadas correctamente.';
+          msg.classList.remove('hidden');
+          setTimeout(() => msg.classList.add('hidden'), 3500);
+        }
+      } else {
+        alert(data.error || 'No se pudieron guardar las integraciones.');
+      }
+    }
 
     function openConfigModal() {
       const allowedInput = document.getElementById('cfg-tg-allowed-ids');
