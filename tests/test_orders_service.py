@@ -100,6 +100,25 @@ class OrdersServiceTests(unittest.TestCase):
             svc.handle_17track_webhook({}, wh_deliv)
             self.assertEqual(len(tg_messages), count_before)
 
+            # Probar Contrareembolso: solo seña de envío hoy, saldo de productos al recibir
+            cod_res = svc.create_order(
+                {
+                    "customerName": "Sofía",
+                    "customerPhone": "351 444 9999",
+                    "shippingCity": "Rosario",
+                    "shippingAddress": "Bv Oroño 500",
+                    "shippingMethod": "Correo Argentino",
+                    "shippingCost": 9500,
+                    "paymentMethod": "contrareembolso",
+                    "items": [{"id": "almohada-soft", "qty": 1}],
+                },
+                catalog,
+                cfg,
+            )
+            self.assertEqual(cod_res["order"]["depositAmount"], 9500)
+            self.assertEqual(cod_res["order"]["codBalance"], 30000)
+            self.assertEqual(cod_res["order"]["mpAccountId"], "mp_3")
+
 
 if __name__ == "__main__":
     unittest.main()
