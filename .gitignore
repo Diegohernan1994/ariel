@@ -27,3 +27,4 @@ media-library.sqlite3*
 uploads_reales/
 orders.sqlite3*
 .integrations.secrets.json*
+product_images/

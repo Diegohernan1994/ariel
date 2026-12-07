@@ -94,6 +94,7 @@
     <div id="tools-submenu" hidden class="flex flex-col gap-1 pl-3 pr-1 py-1 border-l-2 border-[#e5e5e5] ml-3">
       <button type="button" data-tool-btn="clips" hidden onclick="openToolSection('clips')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-film text-[11px]" aria-hidden="true"></i><span>Armar Reel</span></button>
       <button type="button" data-tool-btn="reels" hidden onclick="openToolSection('reels')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-clapperboard text-[11px]" aria-hidden="true"></i><span>Reels Listos</span></button>
+      <button type="button" data-tool-btn="add-products" onclick="openToolSection('add-products')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-plus text-[11px]" aria-hidden="true"></i><span>Agregar Productos</span></button>
       <button type="button" data-tool-btn="store-cms" onclick="openToolSection('store-cms')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-store text-[11px]" aria-hidden="true"></i><span>Tienda &amp; Agente IA</span></button>
       <button type="button" data-tool-btn="orders" onclick="openToolSection('orders')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-box-open text-[11px]" aria-hidden="true"></i><span>Pedidos y Envíos</span></button>
       <button type="button" data-tool-btn="integrations" onclick="openToolSection('integrations')" class="tool-sub-btn text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[#444] hover:bg-[#f4f4f4] flex items-center gap-2"><i class="fa-solid fa-plug text-[11px]" aria-hidden="true"></i><span>Pagos, WhatsApp y APIs</span></button>
@@ -387,9 +388,27 @@
                 <input id="cms-p-stock" type="checkbox" onchange="syncCmsProductField('stock', this.checked)" class="accent-black" />
                 <span>Stock disponible</span>
               </label>
-              <button type="button" onclick="addStoreCmsProduct()" class="px-3 py-2 rounded-lg bg-white hover:bg-[#f0f0f0] text-[#171717] border border-[#d4d4d4] text-xs font-semibold transition">
-                + Nuevo producto
+              <button type="button" onclick="openToolSection('add-products')" class="px-3 py-2 rounded-lg bg-white hover:bg-[#f0f0f0] text-[#171717] border border-[#d4d4d4] text-xs font-semibold transition">
+                + Agregar nuevos
               </button>
+              <button type="button" onclick="deleteSelectedCmsProduct()" class="px-3 py-2 rounded-lg bg-[#faf2f1] hover:bg-[#f2dedb] text-[#8C3B32] border border-[#e0c2be] text-xs font-semibold transition">
+                Eliminar
+              </button>
+            </div>
+          </div>
+
+          <!-- Imagen del producto seleccionado -->
+          <div class="flex flex-wrap items-center gap-4 bg-[#fafafa] border border-[#e5e5e5] p-3.5">
+            <img id="cms-p-img-preview" src="/images/productos/almohada-visco-equilibrio-media.jpg" alt="Vista previa del producto" class="w-20 h-20 object-cover border border-[#d4d4d4] bg-white shrink-0" />
+            <div class="flex-1 min-w-[200px] space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="cms-p-img-file" type="file" accept="image/*" class="hidden" onchange="uploadSelectedCmsProductImage(event)" />
+                <button type="button" onclick="document.getElementById('cms-p-img-file').click()" class="px-3 py-1.5 bg-[#171717] hover:bg-[#333333] text-white text-xs font-semibold">
+                  Subir o cambiar foto
+                </button>
+                <span id="cms-p-img-status" class="text-[11px] text-[#6B706C]">JPG, PNG o WebP (se optimiza automáticamente)</span>
+              </div>
+              <input id="cms-p-imagen" oninput="syncCmsProductField('imagen', this.value); updateCmsImgPreview(this.value)" placeholder="URL de la imagen del producto" class="w-full bg-white border border-[#d4d4d4] px-2.5 py-1.5 text-[11px] text-[#444]" />
             </div>
           </div>
 
@@ -550,6 +569,158 @@
               <button type="button" onclick="saveMemoryDocEditor()" class="px-4 py-2 rounded-lg bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">Guardar documento</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 8B: SECCIÓN INDEPENDIENTE PARA AGREGAR PRODUCTOS (INDIVIDUAL Y MASIVA) -->
+      <div id="tool-card-add-products" data-tool-section="add-products" hidden class="bg-[#FFFFFF] border border-[#e5e5e5] rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ececec]">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-[#171717]">Agregar Productos a la Tienda</h3>
+            <p class="text-xs text-[#6B706C]">Cargá un producto con foto real o subí muchos a la vez desde Excel, CSV o tabla rápida. Todo se publica en vivo en Miss Wapas.</p>
+          </div>
+          <span id="add-prod-global-status" class="text-xs font-semibold text-[#3B5E46] hidden"></span>
+        </div>
+
+        <datalist id="mw-categories-datalist">
+          <option value="Almohadas Viscoelásticas"></option>
+          <option value="Acolchados"></option>
+          <option value="Sábanas"></option>
+          <option value="Protectores y Cubrecolchones"></option>
+          <option value="Toppers y Descanso Terapéutico"></option>
+          <option value="Covers, Mantas y Frazadas"></option>
+          <option value="Línea Baño"></option>
+          <option value="Combos / Packs Ahorro"></option>
+        </datalist>
+
+        <!-- Sub-pestañas Individual / Masiva -->
+        <div class="flex flex-wrap gap-2 border-b border-[#ececec] pb-3">
+          <button type="button" data-addprod-tab="single" onclick="switchAddProductTab('single')" class="addprod-subtab px-3.5 py-2 text-xs font-bold bg-[#171717] text-white">
+            Carga Individual (1 Producto)
+          </button>
+          <button type="button" data-addprod-tab="bulk" onclick="switchAddProductTab('bulk')" class="addprod-subtab px-3.5 py-2 text-xs font-semibold bg-[#f4f4f4] text-[#444] hover:bg-[#eaeaea]">
+            Carga Masiva (Excel / CSV / Varios a la vez)
+          </button>
+        </div>
+
+        <!-- PESTAÑA 1: CARGA INDIVIDUAL -->
+        <form id="single-product-form" data-addprod-pane="single" onsubmit="event.preventDefault(); submitSingleProduct();" class="space-y-4">
+          <div class="flex flex-wrap items-center gap-4 bg-[#fafafa] border border-[#e5e5e5] p-4">
+            <img id="new-p-img-preview" src="/images/productos/almohada-visco-equilibrio-media.jpg" alt="Vista previa" class="w-24 h-24 object-cover border border-[#d4d4d4] bg-white shrink-0" />
+            <div class="flex-1 min-w-[220px] space-y-2">
+              <div class="text-xs font-bold text-[#171717]">Imagen del producto</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="new-p-img-file" type="file" accept="image/*" class="hidden" onchange="handleNewProductImageSelect(event)" />
+                <button type="button" onclick="document.getElementById('new-p-img-file').click()" class="px-3.5 py-2 bg-[#171717] hover:bg-[#333333] text-white text-xs font-semibold">
+                  Elegir foto desde PC o celular
+                </button>
+                <span id="new-p-img-name" class="text-[11px] text-[#6B706C]">Sin foto seleccionada (usará imagen por defecto)</span>
+              </div>
+              <input id="new-p-imagen-url" type="text" oninput="previewNewProductUrl(this.value)" placeholder="O pegá una URL de imagen (opcional)" class="w-full bg-white border border-[#d4d4d4] px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Nombre del producto *</span>
+              <input id="new-p-nombre" required type="text" placeholder="Ej: Acolchado Reversible Queen Premium" class="w-full bg-white border border-[#d4d4d4] px-3 py-2 font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Categoría *</span>
+              <input id="new-p-categoria" list="mw-categories-datalist" required type="text" value="Almohadas Viscoelásticas" placeholder="Elegí o escribí una categoría" class="w-full bg-white border border-[#d4d4d4] px-3 py-2" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Precio de lista (ARS) *</span>
+              <input id="new-p-precio" required type="number" min="1" placeholder="Ej: 49900" class="w-full bg-white border border-[#d4d4d4] px-3 py-2 font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Precio anterior tachado (ARS, opcional)</span>
+              <input id="new-p-precio-ant" type="number" min="0" placeholder="Si lo dejás vacío calcula +15%" class="w-full bg-white border border-[#d4d4d4] px-3 py-2" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Densidad / Calidad / Material</span>
+              <input id="new-p-densidad" type="text" placeholder="Ej: Percal 200 Hilos 100% Algodón" class="w-full bg-white border border-[#d4d4d4] px-3 py-2" />
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Medidas / Plazas</span>
+              <input id="new-p-plazas" type="text" placeholder="Ej: 2 Plazas / Queen (240 x 240 cm)" class="w-full bg-white border border-[#d4d4d4] px-3 py-2" />
+            </label>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input id="new-p-stock" type="checkbox" checked class="accent-black" />
+            <span>Publicar con stock disponible</span>
+          </label>
+
+          <div class="space-y-3 text-xs">
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Descripción del producto</span>
+              <textarea id="new-p-desc" rows="3" placeholder="Detalle principal del producto, materiales y beneficios..." class="w-full bg-white border border-[#d4d4d4] px-3 py-2"></textarea>
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Uso recomendado (lo usa también el Asesor IA)</span>
+              <textarea id="new-p-uso" rows="2" placeholder="Para qué tipo de cliente, clima o postura conviene..." class="w-full bg-white border border-[#d4d4d4] px-3 py-2"></textarea>
+            </label>
+            <label class="block">
+              <span class="block font-semibold text-[#2C302E] mb-1">Cuidados / Recomendaciones (una línea por punto)</span>
+              <textarea id="new-p-recs" rows="2" placeholder="Lavar con agua fría&#10;No usar blanqueador" class="w-full bg-white border border-[#d4d4d4] px-3 py-2"></textarea>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button type="button" onclick="resetSingleProductForm()" class="px-4 py-2 bg-[#f4f4f4] hover:bg-[#eaeaea] text-[#444] text-xs font-semibold">Limpiar</button>
+            <button id="btn-submit-single-prod" type="submit" class="px-5 py-2.5 bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">Guardar y Publicar Producto</button>
+          </div>
+        </form>
+
+        <!-- PESTAÑA 2: CARGA MASIVA -->
+        <div id="bulk-products-pane" data-addprod-pane="bulk" hidden class="space-y-5">
+          <!-- Opción A: Subir Excel / CSV -->
+          <div class="bg-[#fafafa] border border-[#e5e5e5] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-xs sm:text-sm text-[#171717]">Opción A: Subir archivo Excel (.xlsx) o CSV (.csv)</h4>
+                <p class="text-[11px] text-[#6B706C]">Si el producto ya existe (mismo nombre o ID), actualiza su precio/datos. Si es nuevo, lo crea y lo publica automáticamente.</p>
+              </div>
+              <button type="button" onclick="downloadBulkTemplateCsv()" class="px-3 py-1.5 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-xs font-semibold text-[#171717]">
+                Descargar plantilla CSV
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="bulk-file-input" type="file" accept=".csv,.xlsx,.txt" class="hidden" onchange="uploadBulkProductsFile(event)" />
+              <button type="button" onclick="document.getElementById('bulk-file-input').click()" class="px-4 py-2 bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">
+                Seleccionar archivo Excel o CSV
+              </button>
+              <span id="bulk-file-status" class="text-xs text-[#6B706C]">Columnas: nombre, categoria, precio, precio_anterior, densidad, plazas, stock, descripcion, uso, imagen_url</span>
+            </div>
+          </div>
+
+          <!-- Opción B: Tabla rápida de carga múltiple con fotos -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-xs sm:text-sm text-[#171717]">Opción B: Cargar varios productos a la vez en tabla</h4>
+                <p class="text-[11px] text-[#6B706C]">Agregá todas las filas que quieras (podés subir foto a cada producto) y publicalos todos juntos con un clic.</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="addBulkTableRow()" class="px-3 py-1.5 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-xs font-semibold">+ Agregar fila</button>
+                <button type="button" onclick="submitBulkTableRows()" id="btn-submit-bulk-table" class="px-4 py-1.5 bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">Publicar filas cargadas</button>
+              </div>
+            </div>
+            <div id="bulk-rows-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Opción C: Pegar directo desde Excel / Google Sheets -->
+          <div class="pt-3 border-t border-[#ececec] space-y-2">
+            <h4 class="font-bold text-xs sm:text-sm text-[#171717]">Opción C: Copiar y pegar directo desde Excel o Google Sheets</h4>
+            <p class="text-[11px] text-[#6B706C]">Copiá las celdas incluyendo la primera fila de títulos (<code>nombre</code>, <code>categoria</code>, <code>precio</code>, <code>descripcion</code>...) y pegalas acá.</p>
+            <textarea id="bulk-paste-area" rows="5" placeholder="nombre;categoria;precio;plazas;descripcion;stock&#10;Almohada Hotelera King;Almohadas Viscoelásticas;42900;80 x 40 cm;Almohada extra larga de alta densidad;si&#10;Frazada Polar Soft;Covers, Mantas y Frazadas;38900;2 Plazas;Frazada liviana y abrigada;si" class="w-full bg-[#fafafa] border border-[#d4d4d4] px-3 py-2 text-xs font-mono"></textarea>
+            <div class="flex justify-end">
+              <button type="button" onclick="submitBulkPastedText()" class="px-4 py-2 bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold">Importar texto pegado</button>
+            </div>
+          </div>
+
+          <div id="bulk-result-box" class="hidden bg-[#f4f7f5] border border-[#c6d8cc] p-3 text-xs text-[#2C302E]"></div>
         </div>
       </div>
 
@@ -1020,6 +1191,9 @@
       }
       if (activeToolSection === 'orders' || activeToolSection === 'integrations') {
         loadOrdersAndIntegrations();
+      }
+      if (activeToolSection === 'add-products') {
+        initBulkTableIfEmpty();
       }
     }
 
@@ -2239,8 +2413,333 @@
       setVal('cms-p-desc', p.descripcion);
       setVal('cms-p-uso', p.uso);
       setVal('cms-p-recs', Array.isArray(p.recomendaciones) ? p.recomendaciones.join('\n') : '');
+      setVal('cms-p-imagen', p.imagen || '');
+      updateCmsImgPreview(p.imagen || '');
       const stk = document.getElementById('cms-p-stock');
       if (stk) stk.checked = p.stock !== false;
+    }
+
+    function updateCmsImgPreview(url) {
+      const img = document.getElementById('cms-p-img-preview');
+      if (img) img.src = url || '/images/productos/almohada-visco-equilibrio-media.jpg';
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadProductImageFile(file) {
+      const dataUrl = await fileToDataUrl(file);
+      const res = await fetch('/api/store-cms/upload-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: file.name, dataBase64: dataUrl })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'No se pudo subir la imagen.');
+      }
+      return data.url || data.relativeUrl;
+    }
+
+    async function uploadSelectedCmsProductImage(ev) {
+      const file = ev.target.files?.[0];
+      ev.target.value = '';
+      if (!file) return;
+      const statusEl = document.getElementById('cms-p-img-status');
+      if (statusEl) statusEl.textContent = 'Subiendo y optimizando imagen...';
+      try {
+        const url = await uploadProductImageFile(file);
+        syncCmsProductField('imagen', url);
+        const inp = document.getElementById('cms-p-imagen');
+        if (inp) inp.value = url;
+        updateCmsImgPreview(url);
+        if (statusEl) statusEl.textContent = 'Foto cargada. Recordá tocar "Guardar cambios" arriba.';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || 'Error subiendo imagen';
+      }
+    }
+
+    async function deleteSelectedCmsProduct() {
+      const sel = document.getElementById('cms-product-select');
+      const idx = sel ? Number(sel.value || 0) : 0;
+      const p = storeCmsState.storeCatalog[idx];
+      if (!p) return;
+      if (!confirm(`¿Seguro que querés eliminar "${p.nombre}" de la tienda online?`)) return;
+      const res = await fetch('/api/store-cms/delete-product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: p.id })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        storeCmsDirty = false;
+        storeCmsState.storeCatalog = data.storeCatalog || [];
+        renderStoreCmsPanel();
+      } else {
+        alert(data.error || 'No se pudo eliminar el producto.');
+      }
+    }
+
+    let pendingSingleProductFile = null;
+
+    function switchAddProductTab(tabName) {
+      document.querySelectorAll('#tool-card-add-products [data-addprod-pane]').forEach(el => {
+        el.hidden = el.getAttribute('data-addprod-pane') !== tabName;
+      });
+      document.querySelectorAll('#tool-card-add-products [data-addprod-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-addprod-tab') === tabName;
+        btn.classList.toggle('bg-[#171717]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-[#f4f4f4]', !active);
+        btn.classList.toggle('text-[#444]', !active);
+      });
+      if (tabName === 'bulk') initBulkTableIfEmpty();
+    }
+
+    function handleNewProductImageSelect(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      pendingSingleProductFile = file;
+      const nameEl = document.getElementById('new-p-img-name');
+      if (nameEl) nameEl.textContent = `Seleccionada: ${file.name}`;
+      const preview = document.getElementById('new-p-img-preview');
+      if (preview) preview.src = URL.createObjectURL(file);
+    }
+
+    function previewNewProductUrl(url) {
+      if (!url.trim()) return;
+      pendingSingleProductFile = null;
+      const preview = document.getElementById('new-p-img-preview');
+      if (preview) preview.src = url.trim();
+    }
+
+    function resetSingleProductForm() {
+      pendingSingleProductFile = null;
+      document.getElementById('single-product-form')?.reset();
+      const cat = document.getElementById('new-p-categoria');
+      if (cat) cat.value = 'Almohadas Viscoelásticas';
+      const stk = document.getElementById('new-p-stock');
+      if (stk) stk.checked = true;
+      const nameEl = document.getElementById('new-p-img-name');
+      if (nameEl) nameEl.textContent = 'Sin foto seleccionada (usará imagen por defecto)';
+      const preview = document.getElementById('new-p-img-preview');
+      if (preview) preview.src = '/images/productos/almohada-visco-equilibrio-media.jpg';
+    }
+
+    async function submitSingleProduct() {
+      const btn = document.getElementById('btn-submit-single-prod');
+      const status = document.getElementById('add-prod-global-status');
+      const nombre = document.getElementById('new-p-nombre')?.value.trim();
+      const precio = Number(document.getElementById('new-p-precio')?.value || 0);
+      if (!nombre || precio <= 0) {
+        alert('Completá al menos el nombre y un precio válido.');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Subiendo y publicando...'; }
+      try {
+        let imageUrl = document.getElementById('new-p-imagen-url')?.value.trim() || '';
+        if (pendingSingleProductFile) {
+          imageUrl = await uploadProductImageFile(pendingSingleProductFile);
+        }
+        const product = {
+          nombre,
+          categoria: document.getElementById('new-p-categoria')?.value.trim() || 'Almohadas Viscoelásticas',
+          precio,
+          precioAnterior: Number(document.getElementById('new-p-precio-ant')?.value || 0),
+          densidad: document.getElementById('new-p-densidad')?.value.trim() || '',
+          plazas: document.getElementById('new-p-plazas')?.value.trim() || '',
+          stock: document.getElementById('new-p-stock')?.checked ?? true,
+          descripcion: document.getElementById('new-p-desc')?.value.trim() || '',
+          uso: document.getElementById('new-p-uso')?.value.trim() || '',
+          recomendaciones: (document.getElementById('new-p-recs')?.value || '').split('\n').map(s => s.trim()).filter(Boolean),
+          imagen: imageUrl
+        };
+        const res = await fetch('/api/store-cms/bulk-products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ products: [product] })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo publicar el producto.');
+        storeCmsDirty = false;
+        storeCmsState.storeCatalog = data.storeCatalog || [];
+        renderStoreCmsPanel();
+        resetSingleProductForm();
+        if (status) {
+          status.textContent = `Producto "${nombre}" publicado en vivo en la tienda.`;
+          status.classList.remove('hidden');
+          setTimeout(() => status.classList.add('hidden'), 4000);
+        }
+      } catch (err) {
+        alert(err.message || 'Ocurrió un error al publicar el producto.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Guardar y Publicar Producto'; }
+      }
+    }
+
+    function initBulkTableIfEmpty() {
+      const box = document.getElementById('bulk-rows-container');
+      if (box && box.children.length === 0) {
+        addBulkTableRow();
+        addBulkTableRow();
+        addBulkTableRow();
+      }
+    }
+
+    function addBulkTableRow() {
+      const box = document.getElementById('bulk-rows-container');
+      if (!box) return;
+      const rowId = 'bulk-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const div = document.createElement('div');
+      div.id = rowId;
+      div.className = 'bulk-row bg-[#fafafa] border border-[#e5e5e5] p-3 grid grid-cols-1 md:grid-cols-12 gap-2 items-center text-xs';
+      div.innerHTML = `
+        <input type="text" class="br-nombre md:col-span-3 bg-white border border-[#d4d4d4] px-2.5 py-1.5 font-semibold" placeholder="Nombre del producto *" />
+        <input type="text" list="mw-categories-datalist" class="br-cat md:col-span-2 bg-white border border-[#d4d4d4] px-2.5 py-1.5" value="Almohadas Viscoelásticas" placeholder="Categoría" />
+        <input type="number" min="1" class="br-precio md:col-span-2 bg-white border border-[#d4d4d4] px-2.5 py-1.5 font-semibold" placeholder="Precio ARS *" />
+        <input type="text" class="br-desc md:col-span-3 bg-white border border-[#d4d4d4] px-2.5 py-1.5" placeholder="Descripción corta / medidas" />
+        <div class="md:col-span-2 flex items-center gap-1.5">
+          <input type="file" accept="image/*" class="br-file hidden" onchange="handleBulkRowFile(this)" />
+          <button type="button" onclick="this.previousElementSibling.click()" class="br-file-btn flex-1 px-2 py-1.5 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-[11px] font-semibold truncate">Foto</button>
+          <button type="button" onclick="document.getElementById('${rowId}')?.remove()" class="px-2 py-1.5 bg-[#faf2f1] border border-[#e0c2be] text-[#8C3B32] text-[11px] font-semibold">X</button>
+        </div>
+      `;
+      box.appendChild(div);
+    }
+
+    function handleBulkRowFile(input) {
+      const file = input.files?.[0];
+      const btn = input.nextElementSibling;
+      if (file && btn) {
+        btn.textContent = file.name.slice(0, 12);
+        btn.title = file.name;
+      }
+    }
+
+    function showBulkResult(data) {
+      const box = document.getElementById('bulk-result-box');
+      if (!box) return;
+      const skippedCount = (data.skipped || []).length;
+      box.innerHTML = `<b>Importación completada:</b> ${data.created || 0} producto(s) creado(s), ${data.updated || 0} actualizado(s)` +
+        (skippedCount ? `, ${skippedCount} fila(s) omitida(s) por falta de nombre o precio.` : '.') +
+        ` Total en catálogo vivo: <b>${data.totalCatalog || 0}</b>.`;
+      box.classList.remove('hidden');
+      storeCmsDirty = false;
+      if (Array.isArray(data.storeCatalog)) {
+        storeCmsState.storeCatalog = data.storeCatalog;
+        renderStoreCmsPanel();
+      }
+    }
+
+    function downloadBulkTemplateCsv() {
+      const csv = [
+        'nombre;categoria;precio;precio_anterior;densidad;plazas;stock;descripcion;uso;imagen_url',
+        'Almohada Hotelera King;Almohadas Viscoelásticas;42900;49900;50 kg/m³;80 x 40 cm;si;Almohada viscoelástica extra larga formato hotelero.;Ideal para camas Queen y King.;',
+        'Frazada Polar Soft;Covers, Mantas y Frazadas;38900;45900;Microfleece 320 g/m²;2 Plazas;si;Frazada liviana y abrigada de secado rápido.;Ideal para media estación e invierno.;'
+      ].join('\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plantilla_productos_miss_wapas.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function uploadBulkProductsFile(ev) {
+      const file = ev.target.files?.[0];
+      ev.target.value = '';
+      if (!file) return;
+      const statusEl = document.getElementById('bulk-file-status');
+      if (statusEl) statusEl.textContent = `Procesando ${file.name}...`;
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        const res = await fetch('/api/store-cms/bulk-products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, fileBase64: dataUrl })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo importar el archivo.');
+        showBulkResult(data);
+        if (statusEl) statusEl.textContent = `Archivo ${file.name} importado correctamente.`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || 'Error importando archivo.';
+        alert(err.message || 'No se pudo importar el archivo.');
+      }
+    }
+
+    async function submitBulkTableRows() {
+      const rows = Array.from(document.querySelectorAll('#bulk-rows-container .bulk-row'));
+      const btn = document.getElementById('btn-submit-bulk-table');
+      const items = [];
+      if (btn) { btn.disabled = true; btn.textContent = 'Publicando...'; }
+      try {
+        for (const r of rows) {
+          const nombre = r.querySelector('.br-nombre')?.value.trim();
+          const precio = Number(r.querySelector('.br-precio')?.value || 0);
+          if (!nombre || precio <= 0) continue;
+          let imagen = '';
+          const file = r.querySelector('.br-file')?.files?.[0];
+          if (file) {
+            imagen = await uploadProductImageFile(file);
+          }
+          items.push({
+            nombre,
+            categoria: r.querySelector('.br-cat')?.value.trim() || 'Almohadas Viscoelásticas',
+            precio,
+            descripcion: r.querySelector('.br-desc')?.value.trim() || '',
+            stock: true,
+            imagen
+          });
+        }
+        if (!items.length) {
+          alert('Completá al menos una fila con Nombre y Precio.');
+          return;
+        }
+        const res = await fetch('/api/store-cms/bulk-products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ products: items })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudieron publicar los productos.');
+        showBulkResult(data);
+        const box = document.getElementById('bulk-rows-container');
+        if (box) box.innerHTML = '';
+        initBulkTableIfEmpty();
+      } catch (err) {
+        alert(err.message || 'Error publicando filas.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Publicar filas cargadas'; }
+      }
+    }
+
+    async function submitBulkPastedText() {
+      const txt = document.getElementById('bulk-paste-area')?.value.trim();
+      if (!txt) {
+        alert('Pegá los datos de tu planilla antes de importar.');
+        return;
+      }
+      const res = await fetch('/api/store-cms/bulk-products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ csvText: txt })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert(data.error || 'No se pudo importar el texto pegado.');
+        return;
+      }
+      showBulkResult(data);
+      document.getElementById('bulk-paste-area').value = '';
     }
 
     function syncCmsProductField(field, value) {

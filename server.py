@@ -38,6 +38,7 @@ IMAGES_DIR = os.path.join(DATA_DIR, "images")
 UPLOADS_DIR = os.path.join(DATA_DIR, "uploads_reales")
 VOICES_DIR = os.path.join(DATA_DIR, "voices")
 TEMP_DIR = os.path.join(DATA_DIR, "temp_build")
+PRODUCT_IMAGES_DIR = os.path.join(DATA_DIR, "product_images")
 
 os.makedirs(PUBLIC_DIR, exist_ok=True)
 os.makedirs(REELS_DIR, exist_ok=True)
@@ -45,6 +46,7 @@ os.makedirs(IMAGES_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 os.makedirs(VOICES_DIR, exist_ok=True)
 os.makedirs(TEMP_DIR, exist_ok=True)
+os.makedirs(PRODUCT_IMAGES_DIR, exist_ok=True)
 
 # Copiar imágenes de catálogo iniciales a uploads_reales si está vacío
 src_imgs = os.path.join(PARENT_DIR, "public", "images")
@@ -750,6 +752,28 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 self._send_json({"error": str(error)}, 400)
             return
 
+        if path.startswith("/api/public/product-images/"):
+            fname = os.path.basename(urllib.parse.unquote(path.split("/api/public/product-images/", 1)[1]))
+            if not fname or "/" in fname or "\\" in fname:
+                self.send_error(404)
+                return
+            fpath = os.path.join(PRODUCT_IMAGES_DIR, fname)
+            if not os.path.isfile(fpath):
+                self.send_error(404)
+                return
+            ext = os.path.splitext(fname)[1].lower()
+            ctype = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}.get(ext, "application/octet-stream")
+            with open(fpath, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path == "/api/public/store-data":
             state = load_state()
             integ = orders_service.get_sanitized_integrations()
@@ -880,7 +904,7 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
 
     def _dispatch_post(self):
         path = urllib.parse.urlparse(self.path).path
-        if path in ("/api/chat", "/api/voice-order", "/api/products", "/api/store-cms", "/api/config", "/api/memory/add", "/api/memory/update", "/api/memory/delete", "/api/memory/doc/save", "/api/memory/doc/upload", "/api/memory/doc/delete", "/api/clear-chat", "/api/delete-reel"):
+        if path in ("/api/chat", "/api/voice-order", "/api/products", "/api/store-cms", "/api/store-cms/upload-image", "/api/store-cms/bulk-products", "/api/store-cms/delete-product", "/api/config", "/api/memory/add", "/api/memory/update", "/api/memory/delete", "/api/memory/doc/save", "/api/memory/doc/upload", "/api/memory/doc/delete", "/api/clear-chat", "/api/delete-reel"):
             with state_operation_lock:
                 return self._handle_post()
         return self._handle_post()
@@ -1272,6 +1296,83 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
             save_state(state)
             enriched = [calculate_product_metrics(p, biz) for p in state.get("products", [])]
             self._send_json({"ok": True, "business": biz, "products": enriched})
+            return
+
+        if path == "/api/store-cms/upload-image":
+            from catalog_tools import save_product_image
+            filename = str(payload.get("filename") or "producto.jpg").strip()
+            b64 = str(payload.get("dataBase64") or "").strip()
+            if "," in b64:
+                b64 = b64.split(",", 1)[1]
+            if not b64:
+                self._send_json({"error": "No se recibió ninguna imagen."}, 400)
+                return
+            try:
+                raw_bytes = base64.b64decode(b64)
+                public_base = os.environ.get("PUBLIC_PANEL_URL", "").strip()
+                saved = save_product_image(PRODUCT_IMAGES_DIR, filename, raw_bytes, public_base_url=public_base)
+                self._send_json({"ok": True, **saved})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
+            except Exception as err:
+                self._send_json({"error": f"No se pudo procesar la imagen: {err}"}, 400)
+            return
+
+        if path == "/api/store-cms/bulk-products":
+            from catalog_tools import parse_bulk_csv_or_tsv, parse_bulk_xlsx, upsert_bulk_products
+            raw_items = []
+            try:
+                if isinstance(payload.get("products"), list):
+                    raw_items = payload["products"]
+                elif payload.get("fileBase64"):
+                    fname = str(payload.get("fileName") or "").lower()
+                    b64 = str(payload.get("fileBase64") or "")
+                    if "," in b64:
+                        b64 = b64.split(",", 1)[1]
+                    raw_bytes = base64.b64decode(b64)
+                    if fname.endswith(".xlsx"):
+                        raw_items = parse_bulk_xlsx(raw_bytes)
+                    else:
+                        text = raw_bytes.decode("utf-8", errors="ignore")
+                        raw_items = parse_bulk_csv_or_tsv(text)
+                elif payload.get("csvText"):
+                    raw_items = parse_bulk_csv_or_tsv(payload.get("csvText"))
+            except Exception as err:
+                self._send_json({"error": f"No se pudo leer la planilla: {err}"}, 400)
+                return
+
+            if not raw_items:
+                self._send_json({"error": "No se encontraron productos válidos (verificá que tenga columna 'nombre' y 'precio')."}, 400)
+                return
+
+            state = load_state()
+            result = upsert_bulk_products(state.get("storeCatalog", []), raw_items)
+            state["storeCatalog"] = result["catalog"]
+            save_state(state)
+            self._send_json({
+                "ok": True,
+                "created": result["created"],
+                "updated": result["updated"],
+                "skipped": result["skipped"],
+                "totalCatalog": len(result["catalog"]),
+                "storeCatalog": result["catalog"],
+            })
+            return
+
+        if path == "/api/store-cms/delete-product":
+            pid = str(payload.get("id") or "").strip()
+            if not pid:
+                self._send_json({"error": "Falta el ID del producto."}, 400)
+                return
+            state = load_state()
+            cat = state.get("storeCatalog", [])
+            new_cat = [p for p in cat if str(p.get("id", "")) != pid]
+            if len(new_cat) == len(cat):
+                self._send_json({"error": "Producto no encontrado."}, 404)
+                return
+            state["storeCatalog"] = new_cat
+            save_state(state)
+            self._send_json({"ok": True, "storeCatalog": new_cat})
             return
 
         if path == "/api/store-cms":

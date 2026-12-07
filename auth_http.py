@@ -82,7 +82,7 @@ class AuthHTTPMixin:
             self.end_headers()
             self.wfile.write(body)
             return False
-        if path in PUBLIC_ASSETS:
+        if path in PUBLIC_ASSETS or path.startswith('/api/public/product-images/'):
             return True
         session = auth.session(self.headers)
         if not session:
