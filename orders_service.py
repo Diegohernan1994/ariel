@@ -498,33 +498,23 @@ class OrdersService:
         if not token:
             return {"mode": "pending_credentials", "initPoint": None, "preferenceId": None}
 
-        if order.get("paymentMethod") == "contrareembolso":
-            deposit = int(order.get("depositAmount") or order.get("shippingCost") or 8500)
-            items = [{
-                "id": "cod_shipping_deposit",
-                "title": f"Seña de envío Contrareembolso - Pedido {order['orderNumber']}",
+        items = []
+        for it in order["items"]:
+            items.append({
+                "id": str(it["id"]),
+                "title": str(it["name"])[:250],
+                "quantity": int(it["qty"]),
+                "currency_id": "ARS",
+                "unit_price": float(it["unitPrice"]),
+            })
+        if order["shippingCost"] > 0:
+            items.append({
+                "id": "shipping",
+                "title": f"Envío ({order['shippingMethod']})",
                 "quantity": 1,
                 "currency_id": "ARS",
-                "unit_price": float(deposit),
-            }]
-        else:
-            items = []
-            for it in order["items"]:
-                items.append({
-                    "id": str(it["id"]),
-                    "title": str(it["name"])[:250],
-                    "quantity": int(it["qty"]),
-                    "currency_id": "ARS",
-                    "unit_price": float(it["unitPrice"]),
-                })
-            if order["shippingCost"] > 0:
-                items.append({
-                    "id": "shipping",
-                    "title": f"Envío ({order['shippingMethod']})",
-                    "quantity": 1,
-                    "currency_id": "ARS",
-                    "unit_price": float(order["shippingCost"]),
-                })
+                "unit_price": float(order["shippingCost"]),
+            })
 
         body = {
             "items": items,
@@ -686,7 +676,7 @@ class OrdersService:
             })
 
         payment_method = str(payload.get("paymentMethod") or "mercadopago").strip().lower()
-        if payment_method not in ("mercadopago", "transferencia", "contrareembolso"):
+        if payment_method not in ("mercadopago", "transferencia"):
             payment_method = "mercadopago"
 
         discount_pct = int(store_config.get("transferDiscountPercent") or 15)
@@ -694,17 +684,9 @@ class OrdersService:
 
         free_threshold = int(store_config.get("freeShippingThreshold") or 120000)
         shipping_method = str(payload.get("shippingMethod") or "Correo Argentino").strip()
-        raw_shipping_cost = int(payload.get("shippingCost") or 0)
-        if raw_shipping_cost < 0 or raw_shipping_cost > 50000:
-            raw_shipping_cost = 0
-        if payment_method == "contrareembolso":
-            shipping_cost = raw_shipping_cost if raw_shipping_cost > 0 else 8500
-            deposit_amount = shipping_cost
-            cod_balance = subtotal
-        else:
-            shipping_cost = 0 if subtotal >= free_threshold else raw_shipping_cost
-            deposit_amount = 0
-            cod_balance = 0
+        shipping_cost = 0 if subtotal >= free_threshold else int(payload.get("shippingCost") or 0)
+        if shipping_cost < 0 or shipping_cost > 50000:
+            shipping_cost = 0
         total = max(0, subtotal - discount + shipping_cost)
 
         with self.lock:
@@ -715,7 +697,7 @@ class OrdersService:
                 order_id = f"ord_{seq}_{int(datetime.now().timestamp())}"
 
         cfg = self.load_integrations_raw()
-        mp_account = self.select_next_mp_account(cfg) if payment_method in ("mercadopago", "contrareembolso") else None
+        mp_account = self.select_next_mp_account(cfg) if payment_method == "mercadopago" else None
         mp_account_id = mp_account["id"] if mp_account else None
 
         ts = now_iso()
@@ -745,14 +727,12 @@ class OrdersService:
             "discount": discount,
             "shippingCost": shipping_cost,
             "total": total,
-            "depositAmount": deposit_amount,
-            "codBalance": cod_balance,
             "items": items,
             "notifiedFlags": {},
         }
 
         mp_result = None
-        if payment_method in ("mercadopago", "contrareembolso") and mp_account:
+        if payment_method == "mercadopago" and mp_account:
             mp_result = self._create_mp_preference(mp_account, order_obj)
             order_obj["mpPreferenceId"] = mp_result.get("preferenceId")
 
@@ -800,15 +780,6 @@ class OrdersService:
                 f"Total con 15% OFF: ${total:,} ARS\n"
                 f"Envío: {shipping_method} ({order_obj['shippingCity']}, {order_obj['shippingProvince']})\n"
                 f"Cuando entre la plata, decime: 'Aprobá el pedido {order_number}'."
-            )
-        elif payment_method == "contrareembolso":
-            self._notify_owner_telegram(
-                f"NUEVO PEDIDO CONTRAREEMBOLSO {order_number} (pendiente seña de envío)\n"
-                f"Cuenta MP asignada: {mp_account['label'] if mp_account else 'Sin cuenta'}\n"
-                f"Cliente: {customer_name} (WA: +{customer_phone})\n"
-                f"Productos: {items_txt}\n"
-                f"Seña de envío hoy: ${deposit_amount:,} ARS · Saldo a cobrar al entregar: ${cod_balance:,} ARS\n"
-                f"Envío: {shipping_method} ({order_obj['shippingCity']})"
             )
         else:
             self._notify_owner_telegram(

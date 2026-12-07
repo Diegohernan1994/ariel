@@ -100,8 +100,8 @@ class OrdersServiceTests(unittest.TestCase):
             svc.handle_17track_webhook({}, wh_deliv)
             self.assertEqual(len(tg_messages), count_before)
 
-            # Probar Contrareembolso: solo seña de envío hoy, saldo de productos al recibir
-            cod_res = svc.create_order(
+            # Verificar asignacion de cuenta rotativa en pedido de Mercado Pago
+            mp_res = svc.create_order(
                 {
                     "customerName": "Sofía",
                     "customerPhone": "351 444 9999",
@@ -109,15 +109,14 @@ class OrdersServiceTests(unittest.TestCase):
                     "shippingAddress": "Bv Oroño 500",
                     "shippingMethod": "Correo Argentino",
                     "shippingCost": 9500,
-                    "paymentMethod": "contrareembolso",
+                    "paymentMethod": "mercadopago",
                     "items": [{"id": "almohada-soft", "qty": 1}],
                 },
                 catalog,
                 cfg,
             )
-            self.assertEqual(cod_res["order"]["depositAmount"], 9500)
-            self.assertEqual(cod_res["order"]["codBalance"], 30000)
-            self.assertEqual(cod_res["order"]["mpAccountId"], "mp_3")
+            self.assertEqual(mp_res["order"]["total"], 39500)
+            self.assertEqual(mp_res["order"]["mpAccountId"], "mp_3")
 
 
 if __name__ == "__main__":
