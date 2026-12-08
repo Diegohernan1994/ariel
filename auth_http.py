@@ -82,7 +82,7 @@ class AuthHTTPMixin:
             self.end_headers()
             self.wfile.write(body)
             return False
-        if path in PUBLIC_ASSETS or path.startswith('/api/public/product-images/'):
+        if path in PUBLIC_ASSETS or path.startswith('/api/public/product-images/') or path.startswith('/api/public/claim-images/') or path == '/api/customer/me':
             return True
         session = auth.session(self.headers)
         if not session:
@@ -109,7 +109,7 @@ class AuthHTTPMixin:
         if self.headers.get_content_type() != 'application/json':
             self._auth_json({'error': 'Se requiere JSON'}, 415)
             return False
-        if path == '/api/public/orders':
+        if path == '/api/public/orders' or path.startswith('/api/customer/'):
             origin = self.headers.get('Origin', '')
             if origin and origin not in self.server.store_origins:
                 self._auth_json({'error': 'Origen no autorizado'}, 403)

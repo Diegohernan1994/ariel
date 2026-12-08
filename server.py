@@ -774,6 +774,40 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return
 
+        if path.startswith("/api/public/claim-images/"):
+            fname = os.path.basename(urllib.parse.unquote(path.split("/api/public/claim-images/", 1)[1]))
+            if not fname or "/" in fname or "\\" in fname:
+                self.send_error(404)
+                return
+            fpath = os.path.join(customers_service.claim_images_dir, fname)
+            if not os.path.isfile(fpath):
+                self.send_error(404)
+                return
+            ext = os.path.splitext(fname)[1].lower()
+            ctype = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}.get(ext, "application/octet-stream")
+            with open(fpath, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
+        if path == "/api/customer/me":
+            auth_h = self.headers.get("Authorization", "")
+            token = auth_h[7:].strip() if auth_h.lower().startswith("bearer ") else ""
+            cust = customers_service.get_customer_by_token(token)
+            if not cust:
+                self._send_json({"error": "No autenticado"}, 401)
+                return
+            orders = customers_service.list_customer_orders(cust, orders_service)
+            claims = customers_service.list_customer_claims(cust["id"])
+            self._send_json({"ok": True, "customer": cust, "orders": orders, "claims": claims})
+            return
+
         if path == "/api/public/store-data":
             state = load_state()
             integ = orders_service.get_sanitized_integrations()
@@ -790,6 +824,7 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
         if path == "/api/orders":
             self._send_json({
                 "orders": orders_service.list_orders(limit=60),
+                "claims": customers_service.list_all_claims(limit=50),
                 "integrations": orders_service.get_sanitized_integrations(),
             })
             return
@@ -941,6 +976,78 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 self._send_json({'error': str(error)}, 400)
             except Exception:
                 self._send_json({'error': 'La ayuda no pudo responder por un problema del sistema. Podés volver a intentar.'}, 500)
+            return
+
+        if path == "/api/customer/register":
+            try:
+                res = customers_service.register(payload)
+                self._send_json({"ok": True, **res})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
+            return
+
+        if path == "/api/customer/login":
+            try:
+                res = customers_service.login(payload.get("email"), payload.get("password"))
+                self._send_json({"ok": True, **res})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 401)
+            return
+
+        if path == "/api/customer/logout":
+            auth_h = self.headers.get("Authorization", "")
+            token = auth_h[7:].strip() if auth_h.lower().startswith("bearer ") else ""
+            customers_service.logout(token)
+            self._send_json({"ok": True})
+            return
+
+        if path in ("/api/customer/profile", "/api/customer/delete", "/api/customer/claims"):
+            auth_h = self.headers.get("Authorization", "")
+            token = auth_h[7:].strip() if auth_h.lower().startswith("bearer ") else ""
+            cust = customers_service.get_customer_by_token(token)
+            if not cust:
+                self._send_json({"error": "Sesión expirada. Volvé a iniciar sesión."}, 401)
+                return
+            try:
+                if path == "/api/customer/profile":
+                    updated = customers_service.update_profile(cust["id"], payload)
+                    self._send_json({"ok": True, "customer": updated})
+                elif path == "/api/customer/delete":
+                    customers_service.delete_account(cust["id"], payload.get("password"))
+                    self._send_json({"ok": True, "deleted": True})
+                elif path == "/api/customer/claims":
+                    raw_imgs = payload.get("images") or []
+                    decoded_imgs = []
+                    for idx, im in enumerate(raw_imgs[:4]):
+                        if isinstance(im, dict) and im.get("dataBase64"):
+                            b64 = str(im["dataBase64"])
+                            if "," in b64:
+                                b64 = b64.split(",", 1)[1]
+                            decoded_imgs.append((str(im.get("filename") or f"foto_{idx+1}.jpg"), base64.b64decode(b64)))
+                    claim = customers_service.create_claim(
+                        cust,
+                        payload.get("orderNumber"),
+                        payload.get("reason"),
+                        payload.get("description"),
+                        decoded_imgs,
+                    )
+                    self._send_json({"ok": True, "claim": claim})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
+            except Exception as err:
+                self._send_json({"error": f"No se pudo procesar la solicitud: {err}"}, 400)
+            return
+
+        if path == "/api/claims/update":
+            try:
+                updated = customers_service.update_claim(
+                    payload.get("claimId"),
+                    payload.get("status", "in_review"),
+                    payload.get("adminNote", ""),
+                )
+                self._send_json({"ok": True, "claim": updated, "claims": customers_service.list_all_claims(limit=50)})
+            except ValueError as err:
+                self._send_json({"error": str(err)}, 400)
             return
 
         if path == "/api/public/orders":
@@ -1550,6 +1657,7 @@ def notify_owner_telegram_message(text):
 
 from store_monitor import StoreMonitor
 from orders_service import OrdersService
+from customers_service import CustomersService
 access_control = AccessControl(DATA_DIR, os.environ.get("PUBLIC_PANEL_URL", ""), os.environ.get("ARIEL_LOCAL_SETUP") == "1")
 store_monitor = StoreMonitor(
     os.path.join(DATA_DIR, "store-monitor.sqlite3"),
@@ -1560,6 +1668,11 @@ orders_service = OrdersService(
     DATA_DIR,
     public_panel_url=os.environ.get("PUBLIC_PANEL_URL", "https://ariel.gdtwo.com"),
     store_url="https://tienda-misswapas.gdtwo.com",
+    telegram_notifier=notify_owner_telegram_message,
+)
+customers_service = CustomersService(
+    DATA_DIR,
+    public_panel_url=os.environ.get("PUBLIC_PANEL_URL", "https://ariel.gdtwo.com"),
     telegram_notifier=notify_owner_telegram_message,
 )
 

@@ -756,6 +756,15 @@
         <div id="orders-list-container" class="space-y-3">
           <div class="text-xs text-[#6B706C] py-4 text-center bg-[#fafafa] border border-[#ececec]">Cargando pedidos...</div>
         </div>
+        <div class="pt-4 border-t border-[#ececec] space-y-3">
+          <div>
+            <h4 class="font-bold text-xs sm:text-sm text-[#171717]">Reclamos y Fotos de Productos Fallados</h4>
+            <p class="text-[11px] text-[#6B706C]">Reportes enviados por los clientes desde su cuenta en la tienda.</p>
+          </div>
+          <div id="claims-list-container" class="space-y-3">
+            <div class="text-xs text-[#6B706C] py-4 text-center bg-[#fafafa] border border-[#ececec]">Sin reclamos registrados.</div>
+          </div>
+        </div>
       </div>
 
       <!-- BLOQUE 8: PAGOS (4 CUENTAS MERCADO PAGO), WHATSAPP CLOUD API Y 17TRACK -->
@@ -2991,6 +3000,7 @@
         if (!res.ok) return;
         const data = await res.json();
         renderOrdersPanel(data.orders || [], data.integrations || {});
+        renderClaimsPanel(data.claims || []);
         renderIntegrationsPanel(data.integrations || {});
       } catch (e) {
         console.error(e);
@@ -3048,6 +3058,53 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderClaimsPanel(claims) {
+      const box = document.getElementById('claims-list-container');
+      if (!box) return;
+      if (!claims || !claims.length) {
+        box.innerHTML = '<div class="text-xs text-[#6B706C] py-4 text-center bg-[#fafafa] border border-[#ececec]">Sin reclamos ni reportes de fallas todavía.</div>';
+        return;
+      }
+      const stLabels = { open: 'Abierto', in_review: 'En revisión', resolved: 'Resuelto' };
+      box.innerHTML = claims.map(c => {
+        const imgs = (c.images || []).map(url =>
+          `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="Foto reclamo" class="w-16 h-16 object-cover border border-[#d4d4d4] bg-white" /></a>`
+        ).join('');
+        return `
+          <div class="bg-[#fafafa] border border-[#e5e5e5] p-3.5 text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-[#171717]">Pedido ${escapeHtml(c.orderNumber)} — ${escapeHtml(c.customerName)} <span class="font-normal text-[#6B706C]">(+${escapeHtml(c.customerPhone)})</span></div>
+              <span class="px-2 py-0.5 bg-white border border-[#d4d4d4] text-[11px] font-semibold">${escapeHtml(stLabels[c.status] || c.status)}</span>
+            </div>
+            <div><b>Motivo:</b> ${escapeHtml(c.reason)}</div>
+            <div class="text-[#444]">${escapeHtml(c.description)}</div>
+            ${imgs ? `<div class="flex flex-wrap gap-2 pt-1">${imgs}</div>` : ''}
+            ${c.adminNote ? `<div class="text-[11px] text-[#355670]"><b>Respuesta al cliente:</b> ${escapeHtml(c.adminNote)}</div>` : ''}
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" onclick="updateClaimStatus('${c.id}', 'in_review')" class="px-2.5 py-1 bg-white border border-[#d4d4d4] hover:bg-[#f0f0f0] text-[11px] font-semibold">Marcar En revisión</button>
+              <button type="button" onclick="updateClaimStatus('${c.id}', 'resolved')" class="px-2.5 py-1 bg-[#171717] text-white text-[11px] font-semibold">Responder / Resolver</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateClaimStatus(claimId, status) {
+      const note = prompt('Nota / respuesta visible para el cliente en su cuenta (opcional):', status === 'resolved' ? 'Aprobamos el cambio/reemplazo de tu producto. Te contactamos por WhatsApp.' : 'Recibimos tus fotos y estamos revisando el caso.');
+      if (note === null) return;
+      const res = await fetch('/api/claims/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claimId, status, adminNote: note })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        renderClaimsPanel(data.claims || []);
+      } else {
+        alert(data.error || 'No se pudo actualizar el reclamo.');
+      }
     }
 
     async function runOrderAction(orderId, action, extra = {}) {

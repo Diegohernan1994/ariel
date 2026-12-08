@@ -28,3 +28,5 @@ uploads_reales/
 orders.sqlite3*
 .integrations.secrets.json*
 product_images/
+customers.sqlite3*
+claim_images/
