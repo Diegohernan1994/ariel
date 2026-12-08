@@ -250,7 +250,20 @@ def quote_shipping_options(cfg, dest_zip, items, catalog, free_threshold=120000,
     free_applied = subtotal >= int(free_threshold or 120000) and subtotal > 0
     cba_capital = is_cordoba_capital_zip(clean_zip)
 
-    options = [
+    options = []
+    if cba_capital:
+        py_cost = int(pedidosya_price or 4900)
+        options.append({
+            "id": "pedidosya-cordoba",
+            "carrier": "PedidosYa",
+            "label": "PedidosYa Envíos (Solo Ciudad de Córdoba)",
+            "eta": "Entrega en el día (2 a 4 hs)",
+            "basePrice": py_cost,
+            "price": 0 if free_applied else py_cost,
+            "free": free_applied,
+        })
+
+    options.extend([
         {
             "id": "correo-domicilio",
             "carrier": "Correo Argentino",
@@ -269,18 +282,7 @@ def quote_shipping_options(cfg, dest_zip, items, catalog, free_threshold=120000,
             "price": 0 if free_applied else suc_cost,
             "free": free_applied,
         },
-    ]
-    if cba_capital:
-        py_cost = int(pedidosya_price or 4900)
-        options.append({
-            "id": "pedidosya-cordoba",
-            "carrier": "PedidosYa",
-            "label": "PedidosYa Envíos (Solo Ciudad de Córdoba)",
-            "eta": "Entrega en el día (2 a 4 hs)",
-            "basePrice": py_cost,
-            "price": 0 if free_applied else py_cost,
-            "free": free_applied,
-        })
+    ])
 
     return {
         "ok": True,

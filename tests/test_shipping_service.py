@@ -27,10 +27,10 @@ class ShippingServiceTests(unittest.TestCase):
         parcel = consolidate_cart_parcel([{"id": "almohada-soft", "qty": 1}], catalog)
         self.assertGreater(parcel["billableKg"], 1.0)
 
-        # Córdoba Capital habilita PedidosYa además de Correo Argentino
+        # Córdoba Capital prioriza PedidosYa primero y luego Correo Argentino
         q_cba = quote_shipping_options({}, "5000", [{"id": "almohada-soft", "qty": 1}], catalog)
         ids_cba = [o["id"] for o in q_cba["options"]]
-        self.assertEqual(ids_cba, ["correo-domicilio", "correo-sucursal", "pedidosya-cordoba"])
+        self.assertEqual(ids_cba, ["pedidosya-cordoba", "correo-domicilio", "correo-sucursal"])
         self.assertFalse(q_cba["freeShippingApplied"])
 
         # Buenos Aires NO muestra PedidosYa
