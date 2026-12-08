@@ -1050,6 +1050,19 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
                 self._send_json({"error": str(err)}, 400)
             return
 
+        if path == "/api/public/shipping-quote":
+            try:
+                state = load_state()
+                quote = orders_service.quote_shipping(
+                    payload,
+                    state.get("storeCatalog", []),
+                    state.get("storefrontConfig", {}),
+                )
+                self._send_json(quote)
+            except Exception as err:
+                self._send_json({"error": f"No se pudo cotizar el envío: {err}"}, 400)
+            return
+
         if path == "/api/public/orders":
             try:
                 state = load_state()
@@ -1107,6 +1120,14 @@ class AgentRequestHandler(AuthHTTPMixin, SimpleHTTPRequestHandler):
         if path == "/api/integrations":
             saved = orders_service.save_integrations(payload)
             self._send_json({"ok": True, "integrations": saved})
+            return
+
+        if path == "/api/integrations/test-micorreo":
+            try:
+                res = orders_service.test_micorreo_connection()
+                self._send_json({**res, "integrations": orders_service.get_sanitized_integrations()})
+            except Exception as err:
+                self._send_json({"ok": False, "error": str(err)}, 400)
             return
 
         if path == "/api/store-status/scan":

@@ -13,6 +13,8 @@ from contextlib import closing
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from shipping_service import quote_shipping_options, validate_micorreo_account
+
 CORDOBA_TZ = ZoneInfo("America/Argentina/Cordoba")
 
 DEFAULT_MP_ACCOUNTS = [
@@ -203,6 +205,15 @@ class OrdersService:
                 "apiKey": os.environ.get("TRACK17_API_KEY", "").strip(),
                 "webhookSecret": os.environ.get("TRACK17_WEBHOOK_SECRET", "").strip(),
             },
+            "micorreo": {
+                "enabled": bool(os.environ.get("MICORREO_USERNAME", "").strip() and os.environ.get("MICORREO_PASSWORD", "").strip()),
+                "sandbox": os.environ.get("MICORREO_SANDBOX", "0") == "1",
+                "username": os.environ.get("MICORREO_USERNAME", "").strip(),
+                "password": os.environ.get("MICORREO_PASSWORD", "").strip(),
+                "customerId": os.environ.get("MICORREO_CUSTOMER_ID", "").strip(),
+                "originZipCode": os.environ.get("MICORREO_ORIGIN_ZIP", "5000").strip() or "5000",
+                "pedidosYaFlatPrice": int(os.environ.get("PEDIDOSYA_FLAT_PRICE", "4900") or 4900),
+            },
             "transferBank": {
                 "alias": os.environ.get("TRANSFER_ALIAS", "MISS.WAPAS.OK").strip(),
                 "cbu": os.environ.get("TRANSFER_CBU", "").strip(),
@@ -250,6 +261,19 @@ class OrdersService:
                         cfg["tracking17"]["enabled"] = bool(t17.get("enabled", cfg["tracking17"]["enabled"]))
                         cfg["tracking17"]["apiKey"] = str(t17.get("apiKey") or cfg["tracking17"]["apiKey"]).strip()
                         cfg["tracking17"]["webhookSecret"] = str(t17.get("webhookSecret") or cfg["tracking17"]["webhookSecret"]).strip()
+                    if isinstance(saved.get("micorreo"), dict):
+                        mc = saved["micorreo"]
+                        cfg["micorreo"]["enabled"] = bool(mc.get("enabled", cfg["micorreo"]["enabled"]))
+                        cfg["micorreo"]["sandbox"] = bool(mc.get("sandbox", cfg["micorreo"]["sandbox"]))
+                        cfg["micorreo"]["username"] = str(mc.get("username") or cfg["micorreo"]["username"]).strip()
+                        cfg["micorreo"]["password"] = str(mc.get("password") or cfg["micorreo"]["password"]).strip()
+                        cfg["micorreo"]["customerId"] = str(mc.get("customerId") or cfg["micorreo"]["customerId"]).strip()
+                        cfg["micorreo"]["originZipCode"] = str(mc.get("originZipCode") or cfg["micorreo"]["originZipCode"]).strip() or "5000"
+                        if mc.get("pedidosYaFlatPrice") is not None:
+                            try:
+                                cfg["micorreo"]["pedidosYaFlatPrice"] = max(0, int(mc["pedidosYaFlatPrice"]))
+                            except Exception:
+                                pass
                     if isinstance(saved.get("transferBank"), dict):
                         tb = saved["transferBank"]
                         for k in ("alias", "cbu", "holder", "bank"):
@@ -317,6 +341,27 @@ class OrdersService:
                     current["tracking17"]["apiKey"] = ""
                 if t17.get("clearWebhookSecret"):
                     current["tracking17"]["webhookSecret"] = ""
+            if isinstance(updates.get("micorreo"), dict):
+                mc = updates["micorreo"]
+                if "enabled" in mc:
+                    current["micorreo"]["enabled"] = bool(mc["enabled"])
+                if "sandbox" in mc:
+                    current["micorreo"]["sandbox"] = bool(mc["sandbox"])
+                if "username" in mc:
+                    current["micorreo"]["username"] = str(mc.get("username") or "").strip()
+                if str(mc.get("password") or "").strip():
+                    current["micorreo"]["password"] = str(mc["password"]).strip()
+                if mc.get("clearPassword"):
+                    current["micorreo"]["password"] = ""
+                if "customerId" in mc:
+                    current["micorreo"]["customerId"] = str(mc.get("customerId") or "").strip()
+                if "originZipCode" in mc and str(mc.get("originZipCode") or "").strip():
+                    current["micorreo"]["originZipCode"] = str(mc.get("originZipCode")).strip()
+                if "pedidosYaFlatPrice" in mc:
+                    try:
+                        current["micorreo"]["pedidosYaFlatPrice"] = max(0, int(mc.get("pedidosYaFlatPrice") or 4900))
+                    except Exception:
+                        pass
             if isinstance(updates.get("transferBank"), dict):
                 tb = updates["transferBank"]
                 for k in ("alias", "cbu", "holder", "bank"):
@@ -369,8 +414,40 @@ class OrdersService:
                 "webhookSecretConfigured": bool(cfg["tracking17"]["webhookSecret"]),
                 "webhookUrl": f"{self.public_panel_url}/api/webhooks/tracking",
             },
+            "micorreo": {
+                "enabled": cfg["micorreo"]["enabled"],
+                "sandbox": cfg["micorreo"]["sandbox"],
+                "username": cfg["micorreo"]["username"],
+                "passwordConfigured": bool(cfg["micorreo"]["password"]),
+                "passwordHint": mask_secret(cfg["micorreo"]["password"]),
+                "customerId": cfg["micorreo"]["customerId"],
+                "originZipCode": cfg["micorreo"]["originZipCode"],
+                "pedidosYaFlatPrice": cfg["micorreo"]["pedidosYaFlatPrice"],
+            },
             "transferBank": cfg["transferBank"],
         }
+
+    def quote_shipping(self, payload, catalog, store_config):
+        cfg = self.load_integrations_raw()
+        free_threshold = int((store_config or {}).get("freeShippingThreshold") or 120000)
+        pedidosya_price = int((cfg.get("micorreo") or {}).get("pedidosYaFlatPrice") or 4900)
+        return quote_shipping_options(
+            cfg,
+            payload.get("zipCode") or payload.get("shippingZip") or "",
+            payload.get("items") or [],
+            catalog,
+            free_threshold=free_threshold,
+            pedidosya_price=pedidosya_price,
+        )
+
+    def test_micorreo_connection(self):
+        cfg = self.load_integrations_raw()
+        mc = cfg.get("micorreo") or {}
+        res = validate_micorreo_account(mc)
+        cid = res.get("customerId") or mc.get("customerId") or ""
+        if cid and cid != mc.get("customerId"):
+            self.save_integrations({"micorreo": {"customerId": cid}})
+        return {"ok": True, "customerId": cid}
 
     # ------------------------------------------------------------------
     # Rotación segura de las 4 cuentas de Mercado Pago
@@ -682,10 +759,23 @@ class OrdersService:
         discount_pct = int(store_config.get("transferDiscountPercent") or 15)
         discount = int(round(subtotal * (discount_pct / 100.0))) if payment_method == "transferencia" else 0
 
+        cfg = self.load_integrations_raw()
         free_threshold = int(store_config.get("freeShippingThreshold") or 120000)
         shipping_method = str(payload.get("shippingMethod") or "Correo Argentino").strip()
-        shipping_cost = 0 if subtotal >= free_threshold else int(payload.get("shippingCost") or 0)
-        if shipping_cost < 0 or shipping_cost > 50000:
+        shipping_method_id = str(payload.get("shippingMethodId") or "").strip()
+        shipping_zip = str(payload.get("shippingZip") or "").strip()
+
+        if shipping_method_id and shipping_zip:
+            quote = self.quote_shipping({"zipCode": shipping_zip, "items": raw_items}, catalog, store_config)
+            opt = next((o for o in quote["options"] if o["id"] == shipping_method_id), None)
+            if opt:
+                shipping_cost = int(opt["price"])
+                shipping_method = opt["label"]
+            else:
+                shipping_cost = 0 if subtotal >= free_threshold else int(payload.get("shippingCost") or 0)
+        else:
+            shipping_cost = 0 if subtotal >= free_threshold else int(payload.get("shippingCost") or 0)
+        if shipping_cost < 0 or shipping_cost > 80000:
             shipping_cost = 0
         total = max(0, subtotal - discount + shipping_cost)
 
@@ -696,7 +786,6 @@ class OrdersService:
                 order_number = f"MW-{seq}"
                 order_id = f"ord_{seq}_{int(datetime.now().timestamp())}"
 
-        cfg = self.load_integrations_raw()
         mp_account = self.select_next_mp_account(cfg) if payment_method == "mercadopago" else None
         mp_account_id = mp_account["id"] if mp_account else None
 

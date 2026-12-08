@@ -109,7 +109,7 @@ class AuthHTTPMixin:
         if self.headers.get_content_type() != 'application/json':
             self._auth_json({'error': 'Se requiere JSON'}, 415)
             return False
-        if path == '/api/public/orders' or path.startswith('/api/customer/'):
+        if path in ('/api/public/orders', '/api/public/shipping-quote') or path.startswith('/api/customer/'):
             origin = self.headers.get('Origin', '')
             if origin and origin not in self.server.store_origins:
                 self._auth_json({'error': 'Origen no autorizado'}, 403)

@@ -872,6 +872,29 @@
             <label class="block"><span class="block font-semibold mb-1">Banco / Billetera</span><input id="int-bank-name" type="text" placeholder="Ej: Banco Macro / Mercado Pago" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
           </div>
         </div>
+
+        <!-- 5. MiCorreo (Correo Argentino) + PedidosYa Córdoba -->
+        <div class="pt-4 border-t border-[#ececec] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-xs sm:text-sm text-[#171717]">5. Correo Argentino MiCorreo (Cotizador en Vivo) y PedidosYa</h4>
+              <p class="text-[11px] text-[#6B706C]">Mientras no cargues usuario/clave de MiCorreo API, la tienda cotiza automáticamente usando el tarifario real de referencia PAQ.AR por peso y zona.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <label class="flex items-center gap-1.5"><input id="int-mc-enabled" type="checkbox" /><span>Usar API MiCorreo en vivo</span></label>
+              <label class="flex items-center gap-1.5"><input id="int-mc-sandbox" type="checkbox" /><span>Modo Pruebas (Test)</span></label>
+              <button type="button" onclick="testMiCorreoConnection()" class="px-3 py-1.5 border border-[#d4d4d4] bg-white hover:bg-[#f0f0f0] text-[11px] font-semibold">Probar MiCorreo</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <label class="block"><span class="block font-semibold mb-1">Usuario / Email MiCorreo</span><input id="int-mc-user" type="text" placeholder="tu@email.com" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">Contraseña API <span id="int-mc-pw-hint" class="text-[#6B706C] font-normal"></span></span><input id="int-mc-pass" type="password" placeholder="Dejar vacío para conservar" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">Customer ID (se completa al probar)</span><input id="int-mc-cid" type="text" placeholder="Ej: 0090000025" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">CP de Origen (Córdoba)</span><input id="int-mc-zip" type="text" placeholder="5000" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+            <label class="block"><span class="block font-semibold mb-1">Tarifa PedidosYa Cba Capital (ARS)</span><input id="int-mc-py" type="number" min="0" placeholder="4900" class="w-full border border-[#d4d4d4] bg-[#fafafa] px-3 py-2" /></label>
+          </div>
+          <p id="int-mc-test-msg" class="text-[11px] text-[#355670] hidden"></p>
+        </div>
       </div>
 
     </aside>
@@ -3202,6 +3225,31 @@
       setVal('int-bank-cbu', tb.cbu);
       setVal('int-bank-holder', tb.holder);
       setVal('int-bank-name', tb.bank);
+
+      const mc = integ.micorreo || {};
+      setChk('int-mc-enabled', mc.enabled);
+      setChk('int-mc-sandbox', mc.sandbox);
+      setVal('int-mc-user', mc.username);
+      setVal('int-mc-cid', mc.customerId);
+      setVal('int-mc-zip', mc.originZipCode || '5000');
+      setVal('int-mc-py', mc.pedidosYaFlatPrice ?? 4900);
+      const mcHint = document.getElementById('int-mc-pw-hint');
+      if (mcHint) mcHint.textContent = mc.passwordConfigured ? `(Cargada ${mc.passwordHint})` : '(Sin cargar)';
+    }
+
+    async function testMiCorreoConnection() {
+      await saveIntegrationsForm();
+      const msg = document.getElementById('int-mc-test-msg');
+      if (msg) { msg.textContent = 'Probando conexión con MiCorreo...'; msg.classList.remove('hidden'); }
+      try {
+        const res = await fetch('/api/integrations/test-micorreo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo conectar con MiCorreo.');
+        if (data.integrations) renderIntegrationsPanel(data.integrations);
+        if (msg) msg.textContent = `Conexión exitosa. Customer ID obtenido: ${data.customerId || 'OK'}`;
+      } catch (err) {
+        if (msg) msg.textContent = `Error: ${err.message}`;
+      }
     }
 
     async function saveIntegrationsForm() {
@@ -3238,6 +3286,15 @@
           cbu: document.getElementById('int-bank-cbu')?.value.trim() || '',
           holder: document.getElementById('int-bank-holder')?.value.trim() || '',
           bank: document.getElementById('int-bank-name')?.value.trim() || ''
+        },
+        micorreo: {
+          enabled: document.getElementById('int-mc-enabled')?.checked ?? false,
+          sandbox: document.getElementById('int-mc-sandbox')?.checked ?? false,
+          username: document.getElementById('int-mc-user')?.value.trim() || '',
+          password: document.getElementById('int-mc-pass')?.value.trim() || '',
+          customerId: document.getElementById('int-mc-cid')?.value.trim() || '',
+          originZipCode: document.getElementById('int-mc-zip')?.value.trim() || '5000',
+          pedidosYaFlatPrice: Number(document.getElementById('int-mc-py')?.value || 4900)
         }
       };
       const res = await fetch('/api/integrations', {

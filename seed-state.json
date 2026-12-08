@@ -23,21 +23,21 @@
     "freeShippingThreshold": 120000,
     "shippingRates": {
       "domicilioEstandar": {
-        "id": "domicilio-estandar",
-        "label": "Envío a Domicilio (Todo el País · Andreani / Correo)",
-        "eta": "3 a 6 días hábiles",
-        "price": 8900
+        "id": "correo-domicilio",
+        "label": "Correo Argentino a Domicilio (PAQ.AR Clásico)",
+        "eta": "Dentro de los 7 días hábiles según correo",
+        "price": 15600
       },
       "sucursalCorreo": {
-        "id": "sucursal-correo",
-        "label": "Retiro en Sucursal Andreani / Correo Argentino",
+        "id": "correo-sucursal",
+        "label": "Retiro en Sucursal Correo Argentino (PAQ.AR)",
         "eta": "2 a 5 días hábiles",
-        "price": 6500
+        "price": 12400
       },
       "envioPrioritario": {
-        "id": "envio-prioritario",
-        "label": "Envío Prioritario / Moto Mensajería Express",
-        "eta": "24 a 48 hs hábiles",
+        "id": "pedidosya-cordoba",
+        "label": "PedidosYa Envíos (Solo Ciudad de Córdoba)",
+        "eta": "Entrega en el día (2 a 4 hs)",
         "price": 4900
       }
     },
